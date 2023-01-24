@@ -1,3 +1,4 @@
+import random
 class node:
     def __init__(self, identity, label, parents, children):
         '''
@@ -65,7 +66,7 @@ class node:
 
 
 class open_digraph: # for open directed graph
-    def __init__(self, inputs, outputs, nodes):
+    def __init__(self, inputs:list[int], outputs:list[int], nodes):
         '''
         inputs: int list; the ids of the input nodes
         outputs: int list; the ids of the output nodes
@@ -91,19 +92,24 @@ class open_digraph: # for open directed graph
     def get_id_node_map(self):
         return self.nodes
 
-    def get_nodes(self):
+    def get_nodes(self)->list[node]:
         return self.nodes.values()
 
-    def get_node_ids(self):
+    def get_node_ids(self)->list[int]:
         return self.nodes.keys()
 
-    def get_node_by_id(self,id):
-        return self.nodes[id]
+    def get_node_by_id(self,id:int)->node: 
+        if id in self.nodes:
+            return self.nodes[id]
+        else:
+            raise KeyError("Id n'existe pas!")
     
-    def get_node_by_ids(self,ids):
+    def get_node_by_ids(self,ids:list)->list[node]:
         n = []
         for id in ids:
-            n.append(self.nodes[id])
+            if id in self.nodes:
+                n.append(self.nodes[id])
+            else : raise KeyError(f"Id : {id} n'existe pas!")
         return n
     
     def set_input_ids(self,ids):
@@ -118,13 +124,37 @@ class open_digraph: # for open directed graph
     def add_output_id(self,id):
         self.outputs.append(id)
 
-    def new_id(self):
+    def new_id(self)->int:
         ids = self.get_node_ids()
-        i = 0
-        while i in ids: i+=1
+        i = random.randint(0,1000)
+        while i in ids: i = random.randint(0,1000)
         return i
         
-    
+    def add_edge(self,src:int,tgt:int):
+        srcnode = self.get_node_by_id(src)
+        tgtnode = self.get_node_by_id(tgt)
+        srcnode.add_children_id(tgt)
+        tgtnode.add_parent_id(src)
+        if tgt in self.inputs: self.inputs.remove(tgt)
+        if src in self.outputs: self.outputs.remove(src)
+
+    def add_edges(self,edges:list):
+        for src,tgt in edges:
+            self.add_edge(src,tgt)
+
+    def add_node(self,label='', parents=None, children=None):
+        id = self.new_id()
+        p = dict() if parents == None else parents
+        c = dict() if children == None else children
+        nnode = node(id,label,p,c)
+        ps = self.get_node_by_ids(nnode.get_parent_ids())
+        cs = self.get_node_by_ids(nnode.get_children_ids())
+        for parent in ps:
+            parent.add_children_id(id)
+        for child in cs:
+            child.add_parent_id(id)
+        self.nodes[id] = nnode
+
     def __str__(self):
         s = "inputs = "
         for i in self.inputs:
