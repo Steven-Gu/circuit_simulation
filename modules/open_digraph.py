@@ -222,6 +222,32 @@ class open_digraph: # for open directed graph
             self.get_node_by_id(id).add_children_id(n_id)
             self.outputs.append(n_id)
             self.nodes[n_id]=noeud
+        
+    def is_well_formed(self):
+        for id in self.inputs:
+            if id not in self.nodes.keys():
+                return False
+        for id in self.outputs:
+            if id not in self.nodes.keys():
+                return False
+        for id in self.inputs:
+            if (len(self.nodes[id].get_parent_ids()) != 0) or (len(self.nodes[id].get_children_ids()) != 1):
+                return False
+        for id in self.outputs:
+            if (len(self.nodes[id].get_parent_ids()) != 1) or (len(self.nodes[id].get_children_ids()) != 0):
+                return False
+        for id in self.nodes.keys():
+            if self.nodes[id].get_id() != id:
+                return False
+        for id in self.nodes.keys():
+            for i in self.nodes[id].get_parent_ids():
+                if self.nodes[i].children[id] != self.node[id].parent[i]:
+                    return False
+        return True
+
+    def assert_is_well_formed(self):
+        if not self.is_well_formed:
+            raise Exception("graphe n’est pas bien formé")
 
     def __str__(self):
         s = "inputs = "
