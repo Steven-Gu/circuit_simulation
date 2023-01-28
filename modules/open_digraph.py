@@ -12,63 +12,125 @@ class node:
         self.parents = parents
         self.children = children
     def get_id(self):
+        '''
+        return identity of node
+        '''
         return self.id
 
     def get_label(self):
+        '''
+        return label of node
+        '''
         return self.label
 
     def get_parent_ids(self):
+        '''
+        return a list of ids of parents of node 
+        '''
         return self.parents.keys()
 
     def get_children_ids(self):
+        '''
+        return a list of ids of children of node 
+        '''
         return self.children.keys()
 
     def copy(self):
+        '''
+        return a node with same id,label,parents and children
+        '''
         return node (self.id, self.label, self.parents, self.children)
 
     def set_id(self,id):
+        '''
+        id: int; a new identity
+        change the id of node
+        '''
         self.id = id
 
     def set_label(self,label):
+        '''
+        label: string; a new label
+        change the label of node
+        '''
         self.label = label
 
     def set_parent_ids(self,ids):
+        '''
+        ids: int->int dict; a new dictionary of parent
+        change the parents of node
+        '''
         self.parents = ids
     
     def set_children_ids(self,ids):
+        '''
+        ids: int->int dict; a new dictionary of children
+        change the children of node
+        '''
         self.children = ids
 
     def add_children_id(self,id):
+        '''
+        id: int; a new id of children
+        If the node is already a child then multiplicity plus one,
+        otherwise let it be a new child
+        '''
         if id in self.children:
             self.children[id] = self.children[id] +1
         else:
             self.children[id]=1
     
     def add_parent_id(self,id):
-        if id in self.children:
+        '''
+        id: int; id of a new parent
+        If the node is already a parent then multiplicity plus one,
+        otherwise let it be a new parent
+        '''
+        if id in self.parents:
             self.parents[id] = self.parents[id] +1
         else:
             self.parents[id]=1
 
     def remove_parent_once(self,id):
+        '''
+        id: int; id of a parent
+        If there are many ways to go to this parent then multiplicity minus one, 
+        otherwise remove this parent
+        '''
         if id in self.parents:
             self.parents[id] -= 1
         if self.parents[id]==0:
             self.parents.pop(id,None)
     
     def remove_child_once(self,id):
+        '''
+        id: int; id of a child
+        If there are many ways to go to this child then multiplicity minus one, 
+        otherwise remove this child
+        '''
         if id in self.children:
             self.children[id] -= 1
         if self.children[id]==0:
             self.children.pop(id,None)
 
     def remove_parent_id(self,id):
+        '''
+        id: int; id of a parent
+        Remove all routes to this parent
+        '''
         self.parents.pop(id,None)
 
     def remove_children_id(self,id):
+        '''
+        id: int; id of a child
+        Remove all routes to this child
+        '''
         self.children.pop(id,None)
 
     def __str__(self):
+        '''
+        return string form of node
+        '''
         s = "id = " + str(self.id) + "\nlabel = " + str(self.label) + "\nparents: "
         for k, v in self.parents.items():
             s += str(k) + " : " + str(v) + " arrêt(s)\b"
@@ -79,8 +141,10 @@ class node:
         return s
 
     def __repr__(self):
+        '''
+        return string form of node
+        '''
         return str(self)
-
 
 
 class open_digraph: # for open directed graph
@@ -154,7 +218,9 @@ class open_digraph: # for open directed graph
         srcnode.add_children_id(tgt)
         tgtnode.add_parent_id(src)
         if tgt in self.inputs: self.inputs.remove(tgt)
+        if tgt in self.outputs: self.outputs.remove(tgt)
         if src in self.outputs: self.outputs.remove(src)
+        if src in self.inputs: self.inputs.remove(tgt)
 
     def add_edges(self,edges:list):
         for src,tgt in edges:
@@ -231,11 +297,21 @@ class open_digraph: # for open directed graph
             if id not in self.nodes.keys():
                 return False
         for id in self.inputs:
-            if (len(self.nodes[id].get_parent_ids()) != 0) or (len(self.nodes[id].get_children_ids()) != 1):
+            if (len(self.nodes[id].get_parent_ids()) != 0):
                 return False
+            else:
+                children = self.nodes[id].get_children_ids()
+                if len(children) != 1: return False
+                for child in children:
+                    if self.get_node_by_id(id).children[child] != 1 : return False
         for id in self.outputs:
-            if (len(self.nodes[id].get_parent_ids()) != 1) or (len(self.nodes[id].get_children_ids()) != 0):
+            if (len(self.nodes[id].get_children_ids()) != 0):
                 return False
+            else:
+                parents = self.nodes[id].get_parent_ids()
+                if len(parents) != 1: return False
+                for parent in parents:
+                    if self.get_node_by_id(id).parents[parent] != 1 : return False
         for id in self.nodes.keys():
             if self.nodes[id].get_id() != id:
                 return False
@@ -247,7 +323,7 @@ class open_digraph: # for open directed graph
 
     def assert_is_well_formed(self):
         if not self.is_well_formed:
-            raise Exception("graphe n’est pas bien formé")
+            raise Exception("graphe n'est pas bien formé")
 
     def __str__(self):
         s = "inputs = "

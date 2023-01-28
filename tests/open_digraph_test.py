@@ -38,6 +38,25 @@ class NodeTest(unittest.TestCase):
         self.assertEqual(self.n0.get_label(), 'a')
     def test_copy(self):
         self.assertIsNot(self.n0.copy(),self.n0)
+    def test_set(self):
+        n1 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})
+        n = node(3,'k',{},{})
+        n.set_children_ids({1:1, 2:1})
+        n.set_parent_ids({3:1, 4:1})
+        n.set_id(0)
+        n.set_label('a')
+        self.assertIsNot(n,n1)
+    
+    def test_add(self):
+        n1 = node(1, 'b', {0:1}, {2:2, 5:1})
+        n = node(1,'b',{},{})
+        n.add_children_id(2)
+        n.add_children_id(2)
+        n.add_children_id(5)
+        n.add_parent_id(0)
+        self.assertIsNot(n,n1)
+
+
 
 class Open_DiagraphTest(unittest.TestCase):
     def setUp(self):
@@ -48,10 +67,39 @@ class Open_DiagraphTest(unittest.TestCase):
         self.i1 = node(4, 'i1', {}, {0:1})
         self.o0 = node(5, 'o0', {1:1}, {})
         self.o1 = node(6, 'o1', {2:1}, {})
+        self.empty = open_digraph.empty()
         self.od = open_digraph([3,4], [5,6], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0,self.o1])
 
     def test_copy(self):
         self.assertIsNot(self.od.copy(),self.od)
+        self.assertIsNot(self.empty.copy(), self.empty)
+    
+    def test_edge(self):
+        self.od.add_edge(0,3)
+        self.od.add_edge(0,4)
+        self.assertEqual(self.od.get_input_ids(), [])
+        self.od.add_edge(5,1)
+        self.od.add_edge(6,2)
+        self.assertEqual(self.od.get_output_ids(), [])
 
+    def test_addnode(self):
+        self.od.add_node('s',{2:1},{6:1})
+        k = self.od.get_id_node_map()
+        for i in k.keys():
+            if(i > 6): n = i
+        
+        n0 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})
+        n1 = node(1, 'b', {0:1}, {2:2, 5:1})
+        n2 = node(2, 'c', {0:1, 1:2}, {n:1})
+        i0 = node(3, 'i0', {}, {0:1})
+        i1 = node(4, 'i1', {}, {0:1})
+        o0 = node(5, 'o0', {1:1}, {})
+        o1 = node(6, 'o1', {n:1}, {})
+        s = node(n,'s',{2:1},{6:1})
+        od = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1])
+
+        self.assertIsNot(self.od,od)
+
+        
 if __name__ == '__main__': # the following code is called only when
     unittest.main() # precisely this file is run
