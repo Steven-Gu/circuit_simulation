@@ -50,6 +50,24 @@ class node:
         else:
             self.parents[id]=1
 
+    def remove_parent_once(self,id):
+        if id in self.parents:
+            self.parents[id] -= 1
+        if self.parents[id]==0:
+            self.parents.pop(id,None)
+    
+    def remove_child_once(self,id):
+        if id in self.children:
+            self.children[id] -= 1
+        if self.children[id]==0:
+            self.children.pop(id,None)
+
+    def remove_parent_id(self,id):
+        self.parents.pop(id,None)
+
+    def remove_children_id(self,id):
+        self.children.pop(id,None)
+
     def __str__(self):
         s = "id = " + str(self.id) + "\nlabel = " + str(self.label) + "\nparents: "
         for k, v in self.parents.items():
