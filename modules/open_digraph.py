@@ -84,7 +84,7 @@ class node:
 
 
 class open_digraph: # for open directed graph
-    def __init__(self, inputs:list[int], outputs:list[int], nodes):
+    def __init__(self, inputs, outputs, nodes):
         '''
         inputs: int list; the ids of the input nodes
         outputs: int list; the ids of the output nodes
@@ -110,10 +110,10 @@ class open_digraph: # for open directed graph
     def get_id_node_map(self):
         return self.nodes
 
-    def get_nodes(self)->list[node]:
+    def get_nodes(self):
         return self.nodes.values()
 
-    def get_node_ids(self)->list[int]:
+    def get_node_ids(self):
         return self.nodes.keys()
 
     def get_node_by_id(self,id:int)->node: 
@@ -122,7 +122,7 @@ class open_digraph: # for open directed graph
         else:
             raise KeyError("Id n'existe pas!")
     
-    def get_node_by_ids(self,ids:list)->list[node]:
+    def get_node_by_ids(self,ids:list):
         n = []
         for id in ids:
             if id in self.nodes:
