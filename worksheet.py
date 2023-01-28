@@ -12,8 +12,10 @@ print('Class node:')
 for method in dir(node):
     print(method)
     print(getdoc(eval('node.'+method)))
+    print()
 
 print('\n Class open_method:')
 for method in dir(open_digraph):
     print(method)
-    print(getdoc(eval('node.'+method)))
+    print(getdoc(eval('open_digraph.'+method)))
+    print()
