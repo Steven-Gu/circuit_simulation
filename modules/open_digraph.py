@@ -173,6 +173,56 @@ class open_digraph: # for open directed graph
             child.add_parent_id(id)
         self.nodes[id] = nnode
 
+    def remove_edges(self, *args):
+        for src,tgt in args:
+            nsrc = self.get_node_by_id(src)
+            ntgt = self.get_node_by_id(tgt)
+            nsrc.remove_child_once(tgt)
+            ntgt.remove_parent_once(src)
+
+    def remove_several_parallel_edges(self,*args):
+        for src,tgt in args:
+            nsrc = self.get_node_by_id(src)
+            ntgt = self.get_node_by_id(tgt)
+            nsrc.remove_children_id(tgt)
+            ntgt.remove_parent_id(src)
+
+    def remove_nodes_by_id(self,*args):
+        for id in args:
+            node = self.nodes.pop(id)
+            p_ids = node.get_parent_ids()
+            c_ids = node.get_children_ids()
+            parents = self.get_node_by_ids(p_ids)
+            children = self.get_node_by_ids(c_ids)
+            for parent in parents:
+                parent.remove_children_id(id)
+            for child in children:
+                child.remove_parent_id(id)
+        
+    def __delitem__(self, key):
+        self.remove_node_by_id(key)
+
+
+    def add_input_node(self,id):
+        if id not in self.get_node_ids():
+            raise ValueError("id didn't exist")
+        else:
+            n_id =self.new_id()
+            noeud = node(n_id,'',dict(),{id:1})
+            self.get_node_by_id(id).add_parent_id(n_id)
+            self.inputs.append(n_id)
+            self.nodes[n_id]=noeud
+    
+    def add_output_node(self,id):
+        if id not in self.get_node_ids():
+            raise ValueError("id didn't exist")
+        else:
+            n_id =self.new_id()
+            noeud = node(n_id,'',{id:1},dict())
+            self.get_node_by_id(id).add_children_id(n_id)
+            self.outputs.append(n_id)
+            self.nodes[n_id]=noeud
+
     def __str__(self):
         s = "inputs = "
         for i in self.inputs:
