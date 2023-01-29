@@ -133,10 +133,10 @@ class node:
         '''
         s = "id = " + str(self.id) + "\nlabel = " + str(self.label) + "\nparents: "
         for k, v in self.parents.items():
-            s += str(k) + " : " + str(v) + " arrêt(s)\b"
+            s += str(k) + " : " + str(v) + " arrêt(s).   "
         s += "\nchildrens: "
         for k, v in self.children.items():
-            s += str(k) + " : " + str(v) + " arrêt(s)\b"
+            s += str(k) + " : " + str(v) + " arrêt(s).   "
         s += "\n"
         return s
 
@@ -146,6 +146,11 @@ class node:
         '''
         return str(self)
 
+    def __eq__(self,n):
+        return (self.children == n.children) and (self.parents == n.parents) and (self.id == n.id) and (self.label == n.label)
+
+    def __ne__(self,n):
+        return not self == n
 
 class open_digraph: # for open directed graph
     def __init__(self, inputs, outputs, nodes):
@@ -187,9 +192,6 @@ class open_digraph: # for open directed graph
         '''
         return the dict which value is nodes in digraph and key is their ids
         '''
-        '''
-        return the dict which value is nodes in digraph and key is their ids
-        '''
         return self.nodes
 
     def get_nodes(self):
@@ -225,12 +227,6 @@ class open_digraph: # for open directed graph
         return the list of nodes correspond to the given ids 
         raise error when an id is not in the digraph
         '''
-    def get_node_by_ids(self,ids:list):
-        '''
-        ids: int list; the list of nodes' ids we are looking for
-        return the list of nodes correspond to the given ids 
-        raise error when an id is not in the digraph
-        '''
         n = []
         for id in ids:
             if id in self.nodes:
@@ -243,17 +239,9 @@ class open_digraph: # for open directed graph
         ids: int list; list of input ids
         set the inputs according to the given ids
         '''
-        '''
-        ids: int list; list of input ids
-        set the inputs according to the given ids
-        '''
         self.inputs = ids
 
     def set_output_ids(self,ids):
-        '''
-        ids: int list; list of output ids
-        set the outputs according to the given ids
-        '''
         '''
         ids: int list; list of output ids
         set the outputs according to the given ids
@@ -265,17 +253,9 @@ class open_digraph: # for open directed graph
         id: int; the new input id we are adding
         add an input according to the given id
         '''
-        '''
-        id: int; the new input id we are adding
-        add an input according to the given id
-        '''
         self.inputs.append(id)
 
     def add_output_id(self,id):
-        '''
-        id: int; the new output id we are adding
-        add an output according to the given id
-        '''
         '''
         id: int; the new output id we are adding
         add an output according to the given id
@@ -286,20 +266,12 @@ class open_digraph: # for open directed graph
         '''
         return a int which doesn't exist in the graph
         '''
-        '''
-        return a int which doesn't exist in the graph
-        '''
         ids = self.get_node_ids()
         i = random.randint(0,1000)
         while i in ids: i = random.randint(0,1000)
         return i
         
     def add_edge(self,src:int,tgt:int):
-        '''
-        src:int; the source node's id to begin 
-        tgt:int; the target node's id to go 
-        add an edge between src and tgt
-        '''
         '''
         src:int; the source node's id to begin 
         tgt:int; the target node's id to go 
@@ -317,20 +289,10 @@ class open_digraph: # for open directed graph
         edges: int list; list of ids
         add an edege in every two node in the list
         '''
-        '''
-        edges: int list; list of ids
-        add an edege in every two node in the list
-        '''
         for src,tgt in edges:
             self.add_edge(src,tgt)
 
     def add_node(self,label='', parents=None, children=None):
-        '''
-        label: string; label of the new node
-        parents: int->int dict; maps a parent node's id to its multiplicity
-        children: int->int dict; maps a child node's id to its multiplicity
-        add a new node to the open_digraph
-        '''
         '''
         label: string; label of the new node
         parents: int->int dict; maps a parent node's id to its multiplicity
@@ -355,10 +317,7 @@ class open_digraph: # for open directed graph
         '''
         remove one edge between the two nodes which ids are given
         '''
-        '''
-        remove one edge between the two nodes which ids are given
-        '''
-        for src,tgt in args:
+        for (src,tgt) in args:
             nsrc = self.get_node_by_id(src)
             ntgt = self.get_node_by_id(tgt)
             nsrc.remove_child_once(tgt)
@@ -368,19 +327,13 @@ class open_digraph: # for open directed graph
         '''
         remove all edges between the two nodes which ids are given
         '''
-        '''
-        remove all edges between the two nodes which ids are given
-        '''
-        for src,tgt in args:
+        for (src,tgt) in args:
             nsrc = self.get_node_by_id(src)
             ntgt = self.get_node_by_id(tgt)
             nsrc.remove_children_id(tgt)
             ntgt.remove_parent_id(src)
 
     def remove_nodes_by_id(self,*args):
-        '''
-        remove all the node with given ids
-        '''
         '''
         remove all the node with given ids
         '''
@@ -404,10 +357,6 @@ class open_digraph: # for open directed graph
         id: int; the node's id we are pointing at
         add an input node at the node with given id 
         '''
-        '''
-        id: int; the node's id we are pointing at
-        add an input node at the node with given id 
-        '''
         if id not in self.get_node_ids():
             raise ValueError("id didn't exist")
         else:
@@ -420,10 +369,6 @@ class open_digraph: # for open directed graph
             self.nodes[n_id]=noeud
     
     def add_output_node(self,id):
-        '''
-        id: int; the node's id we are departing
-        add an output node at the node with given id 
-        '''
         '''
         id: int; the node's id we are departing
         add an output node at the node with given id 
@@ -443,9 +388,7 @@ class open_digraph: # for open directed graph
         '''
         return true if the digraph is well formed, false else
         '''
-        '''
-        return true if the digraph is well formed, false else
-        '''
+
         for id in self.inputs:
             if id not in self.nodes.keys():
                 return False
@@ -481,9 +424,7 @@ class open_digraph: # for open directed graph
         '''
         return an error if the graph is not well formed
         '''
-        '''
-        return an error if the graph is not well formed
-        '''
+        
         if not self.is_well_formed:
             raise Exception("graphe n'est pas bien formé")
 
@@ -492,17 +433,14 @@ class open_digraph: # for open directed graph
         return string form of digraph
         '''
 
-        '''
-        return string form of digraph
-        '''
-
         s = "inputs = "
         for i in self.inputs:
-            s += str(i) + "\b"
+            s += str(i) + " "
         s += "\noutputs: "
         for o in self.outputs:
-            s += str(o) + "\b"
-        for id, node in self.nodes.items():
+            s += str(o) + " "
+        s += "\nnodes:\n"
+        for node in self.nodes.values():
             s += str(node) + "\n"
         return s
 
@@ -510,7 +448,18 @@ class open_digraph: # for open directed graph
         '''
         return string form of digraph
         '''
-        '''
-        return string form of digraph
-        '''
         return str(self)
+
+    def __eq__(self,od):
+        b = (self.inputs == od.inputs and self.outputs == od.outputs)
+        if not b : return False
+        if self.nodes.keys() != od.nodes.keys(): return False
+        else:
+            for id in self.nodes.keys():
+                if(self.get_node_by_id(id) != od.get_node_by_id(id)):
+                    return False
+        return True
+
+    def __ne__(self,od):
+        return not self==od
+            
