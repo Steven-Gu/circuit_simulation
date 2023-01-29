@@ -322,6 +322,12 @@ class open_digraph: # for open directed graph
             ntgt = self.get_node_by_id(tgt)
             nsrc.remove_child_once(tgt)
             ntgt.remove_parent_once(src)
+            if src in self.inputs:
+                self.inputs.remove(src)
+            if tgt in self.outputs:
+                self.outputs.remove(tgt)
+
+
 
     def remove_several_parallel_edges(self,*args):
         '''
@@ -332,12 +338,18 @@ class open_digraph: # for open directed graph
             ntgt = self.get_node_by_id(tgt)
             nsrc.remove_children_id(tgt)
             ntgt.remove_parent_id(src)
+            if src in self.inputs:
+                self.inputs.remove(src)
+            if tgt in self.outputs:
+                self.outputs.remove(tgt)
 
     def remove_nodes_by_id(self,*args):
         '''
         remove all the node with given ids
         '''
         for id in args:
+            if id in self.inputs: self.inputs.remove(id)
+            if id in self.outputs: self.outputs.remove(id)
             node = self.nodes.pop(id)
             p_ids = node.get_parent_ids()
             c_ids = node.get_children_ids()
@@ -345,8 +357,10 @@ class open_digraph: # for open directed graph
             children = self.get_node_by_ids(c_ids)
             for parent in parents:
                 parent.remove_children_id(id)
+                if parent.id in self.inputs: self.inputs.remove(parent.id)
             for child in children:
                 child.remove_parent_id(id)
+                if child.id in self.outputs: self.outputs.remove(child.id)
         
     def __delitem__(self, key):
         self.remove_node_by_id(key)
@@ -425,7 +439,7 @@ class open_digraph: # for open directed graph
         return an error if the graph is not well formed
         '''
         
-        if not self.is_well_formed:
+        if not self.is_well_formed():
             raise Exception("graphe n'est pas bien formé")
 
     def __str__(self):

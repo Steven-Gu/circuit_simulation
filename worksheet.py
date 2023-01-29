@@ -11,7 +11,7 @@ o1 = node(6, 'o1', {2:1}, {})
 od = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1])
 print(od)
 
-'''print('Class node:')
+print('Class node:')
 for method in dir(node):
     print(method)
     print(getdoc(eval('node.'+method)))
@@ -21,4 +21,4 @@ print('\n Class open_method:')
 for method in dir(open_digraph):
     print(method)
     print(getdoc(eval('open_digraph.'+method)))
-    print()'''
+    print()
