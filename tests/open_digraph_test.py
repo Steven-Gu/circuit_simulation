@@ -69,6 +69,10 @@ class Open_DiagraphTest(unittest.TestCase):
         self.o1 = node(6, 'o1', {2:1}, {})
         self.empty = open_digraph.empty()
         self.od = open_digraph([3,4], [5,6], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0,self.o1])
+        self.od1 = open_digraph([4], [5,6], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0,self.o1])
+        self.od2 = open_digraph([3,4], [5], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0])
+
+
 
     def test_copy(self):
         self.assertIsNot(self.od.copy(),self.od)
@@ -100,6 +104,32 @@ class Open_DiagraphTest(unittest.TestCase):
 
         self.assertIsNot(self.od,od)
 
+    def test_wellformed(self):
+        self.assertEqual(self.od.is_well_formed(),True)
+        self.assertEqual(self.empty.is_well_formed(),True)
+        self.assertEqual(self.od1.is_well_formed(),False)
+        self.assertEqual(self.od2.is_well_formed(),False)
+
+    def test_add_delete_node(self):
+        self.od.remove_nodes_by_id(0)
+        self.od.assert_is_well_formed()
+        self.od.add_node('a', {3:1, 4:1}, {1:1, 2:1})
+        self.od.assert_is_well_formed()
+    
+    def test_add_edge(self):
+        self.od.add_edge(1,2)
+        self.od.assert_is_well_formed()
+        self.od.remove_edges([(1,2),(1,2)])
+        self.od.assert_is_well_formed()
+
+    def test_add_input(self):
+        self.od.add_input_node(0)
+        self.od.assert_is_well_formed()
+        self.od.add_output_node(2)
+        self.od.assert_is_well_formed()
+        self.od.add_input_node(3)
+        self.od.assert_is_well_formed()
         
+
 if __name__ == '__main__': # the following code is called only when
     unittest.main() # precisely this file is run
