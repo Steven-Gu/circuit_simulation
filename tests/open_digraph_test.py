@@ -38,13 +38,14 @@ class NodeTest(unittest.TestCase):
         self.assertEqual(self.n0.get_label(), 'a')
     def test_copy(self):
         self.assertIsNot(self.n0.copy(),self.n0)
+    
     def test_set(self):
         n1 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})
         n = node(3,'k',{},{})
         n.set_children_ids({1:1, 2:1})
         n.set_parent_ids({3:1, 4:1})
         n.set_id(0)
-        n.set('a')
+        n.set_label('a')
         self.assertIsNot(n,n1)
     
     def test_add(self):
@@ -84,7 +85,7 @@ class Open_DiagraphTest(unittest.TestCase):
 
     def test_addnode(self):
         self.od.add_node('s',{2:1},{6:1})
-        k = self.od.get_id_node_map
+        k = self.od.get_id_node_map()
         for i in k.keys():
             if(i > 6): n = i
         
