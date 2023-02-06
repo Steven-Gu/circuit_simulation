@@ -6,9 +6,8 @@ def random_int_list(n, bound) :
     return [random.randint(0,bound) for i in range(n)]
 
 
-def random_int_matrix(n, bound, null_diag=True):
-    return [[random.randint(0, bound) if (not null_diag or j != i) else 0 for j in range(n)] for i in range(n)]
-
+def random_int_matrix(n, bound, null_diag=True, number_generator=lambda: random.random()):
+    return [[round(bound * number_generator()) if (not null_diag or j != i) else 0 for j in range(n)] for i in range(n)]
 
 def random_symmetric_int_matrix(n, bound, null_diag=True):
     A = []
