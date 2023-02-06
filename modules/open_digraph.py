@@ -1,4 +1,5 @@
 import random
+from matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
         '''
@@ -310,6 +311,7 @@ class open_digraph: # for open directed graph
         for child in cs:
             child.add_parent_id(id)
         self.nodes[id] = nnode
+        return id
 
 
 
@@ -442,6 +444,44 @@ class open_digraph: # for open directed graph
         if not self.is_well_formed():
             raise Exception("graphe n'est pas bien formé")
 
+    @classmethod
+    def random(n, bound, inputs=0, outputs=0, form="free"):
+        '''
+        
+        '''
+        if form=="free":
+            A = random_int_matrix(n,bound,False)
+        elif form=="DAG":
+            A = random_triangular_int_matrix(n,bound)
+        elif form=="oriented":
+            A = random_oriented_int_matrix(n,bound)
+        elif form=="loop-free":
+            A = random_int_matrix(n,bound)
+        elif form=="undirected":
+            A = random_symmetric_int_matrix(n,bound)
+        elif form=="loop-free undirected":
+            A = random_symmetric_int_matrix()
+        od = graph_from_adjacency_matrix(A)
+        od.set_input_ids(inputs)
+        od.set_output_ids(outputs)
+        return od
+
+    def convert_dict(self):
+        return {i: ids for i, ids in enumerate(self.get_node_by_ids())}
+
+    def adjacency_matrix(self):
+        nb_nodes = len(self.nodes)
+        node_id_to_index = self.convert_dict()
+        adjacency_matrix = [[0 for i in range(nb_nodes)] for j in range(nb_nodes)]
+        for node_id in self.nodes.keys():
+            node_index = node_id_to_index[node_id]
+            node = self.get_node_by_id(node_id)
+            for child_id in node.get_children_ids():
+                child_index = node_id_to_index[child_id]
+                adjacency_matrix[node_index][child_index] = node.children[child_id]
+        return adjacency_matrix
+
+    
     def __str__(self):
         '''
         return string form of digraph
