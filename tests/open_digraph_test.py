@@ -38,7 +38,6 @@ class NodeTest(unittest.TestCase):
         self.assertEqual(self.n0.get_label(), 'a')
     def test_copy(self):
         self.assertIsNot(self.n0.copy(),self.n0)
-    
     def test_set(self):
         n1 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})
         n = node(3,'k',{},{})
@@ -70,37 +69,82 @@ class Open_DiagraphTest(unittest.TestCase):
         self.o1 = node(6, 'o1', {2:1}, {})
         self.empty = open_digraph.empty()
         self.od = open_digraph([3,4], [5,6], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0,self.o1])
+        self.od1 = open_digraph([3,4,1], [5,6], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0,self.o1])
+        self.od2 = open_digraph([3,4], [5,6,2], [self.n0,self.n1,self.n2,self.i0,self.i1,self.o0])
+
+
 
     def test_copy(self):
         self.assertIsNot(self.od.copy(),self.od)
         self.assertIsNot(self.empty.copy(), self.empty)
     
     def test_edge(self):
-        self.od.add_edge(0,3)
-        self.od.add_edge(0,4)
-        self.assertEqual(self.od.get_input_ids, [])
-        self.od.add_edge(5,1)
-        self.od.add_edge(6,2)
-        self.assertEqual(self.od.get_output_ids, [])
+        odn = self.od.copy()
+        odn.add_edge(0,3)
+        odn.add_edge(0,4)
+        self.assertEqual(odn.get_input_ids(), [])
+        odn.add_edge(5,1)
+        odn.add_edge(6,2)
+        self.assertEqual(odn.get_output_ids(), [])
 
     def test_addnode(self):
-        self.od.add_node('s',{2:1},{6:1})
-        k = self.od.get_id_node_map()
+        odn = self.od.copy()
+        odn.add_node('s',{2:1},{0:1})
+        k = odn.get_id_node_map()
         for i in k.keys():
             if(i > 6): n = i
         
-        n0 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})
+        n0 = node(0, 'a', {3:1, 4:1, n:1}, {1:1, 2:1})
+        nn = node(0, 'a', {3:1, 4:1, n:1}, {1:1, 2:1})
         n1 = node(1, 'b', {0:1}, {2:2, 5:1})
-        n2 = node(2, 'c', {0:1, 1:2}, {n:1})
+        n2 = node(2, 'c', {0:1, 1:2}, {6:1, n:1})
         i0 = node(3, 'i0', {}, {0:1})
         i1 = node(4, 'i1', {}, {0:1})
         o0 = node(5, 'o0', {1:1}, {})
-        o1 = node(6, 'o1', {n:1}, {})
-        s = node(n,'s',{2:1},{6:1})
-        od = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1])
-
-        self.assertIsNot(self.od,od)
-
+        o1 = node(6, 'o1', {2:1}, {})
+        s = node(n,'s',{2:1},{0:1})
+        odc = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1,s])
+        self.assertEqual(odn,odc)
         
+
+    def test_wellformed(self):
+        self.assertEqual(self.od.is_well_formed(),True)
+        self.assertEqual(self.empty.is_well_formed(),True)
+        self.assertEqual(self.od1.is_well_formed(),False)
+        self.assertEqual(self.od2.is_well_formed(),False)
+        n0 = node(0, 'a', {3:2, 4:1}, {1:1, 2:1})
+        n1 = node(1, 'b', {0:1}, {2:2, 5:1})
+        n2 = node(2, 'c', {0:1, 1:2}, {6:1})
+        i0 = node(3, 'i0', {}, {0:1})
+        i1 = node(4, 'i1', {}, {0:1})
+        o0 = node(5, 'o0', {1:1}, {})
+        o1 = node(6, 'o1', {2:1}, {})
+        od = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1])
+        self.assertEqual(od.is_well_formed(),False)
+
+    def test_add_delete_node(self):
+        odn = self.od.copy()
+        odn.remove_nodes_by_id(0)
+        odn.assert_is_well_formed()
+        odn.add_node('a', {3:1, 4:1}, {1:1, 2:1})
+        odn.assert_is_well_formed()
+    
+    def test_add_edge(self):
+        odn = self.od.copy()
+        odn.add_edge(1,2)
+        odn.assert_is_well_formed()
+        odn.remove_edges((1,2),(1,2))
+        odn.assert_is_well_formed()
+
+    def test_add_input(self):
+        odn = self.od.copy()
+        odn.add_input_node(0)
+        odn.assert_is_well_formed()
+        odn.add_output_node(2)
+        odn.assert_is_well_formed()
+        odn.add_input_node(3)
+        odn.assert_is_well_formed()
+        
+
 if __name__ == '__main__': # the following code is called only when
     unittest.main() # precisely this file is run

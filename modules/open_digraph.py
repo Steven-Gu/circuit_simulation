@@ -1,4 +1,5 @@
 import random
+from matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
         '''
@@ -12,76 +13,145 @@ class node:
         self.parents = parents
         self.children = children
     def get_id(self):
+        '''
+        return identity of node
+        '''
         return self.id
 
     def get_label(self):
+        '''
+        return label of node
+        '''
         return self.label
 
     def get_parent_ids(self):
+        '''
+        return a list of ids of parents of node 
+        '''
         return self.parents.keys()
 
     def get_children_ids(self):
+        '''
+        return a list of ids of children of node 
+        '''
         return self.children.keys()
 
     def copy(self):
+        '''
+        return a node with same id,label,parents and children
+        '''
         return node (self.id, self.label, self.parents, self.children)
 
     def set_id(self,id):
+        '''
+        id: int; a new identity
+        change the id of node
+        '''
         self.id = id
 
     def set_label(self,label):
+        '''
+        label: string; a new label
+        change the label of node
+        '''
         self.label = label
 
     def set_parent_ids(self,ids):
+        '''
+        ids: int->int dict; a new dictionary of parent
+        change the parents of node
+        '''
         self.parents = ids
     
     def set_children_ids(self,ids):
+        '''
+        ids: int->int dict; a new dictionary of children
+        change the children of node
+        '''
         self.children = ids
 
     def add_children_id(self,id):
+        '''
+        id: int; a new id of children
+        If the node is already a child then multiplicity plus one,
+        otherwise let it be a new child
+        '''
         if id in self.children:
             self.children[id] = self.children[id] +1
         else:
             self.children[id]=1
     
     def add_parent_id(self,id):
+        '''
+        id: int; id of a new parent
+        If the node is already a parent then multiplicity plus one,
+        otherwise let it be a new parent
+        '''
         if id in self.parents:
             self.parents[id] = self.parents[id] +1
         else:
             self.parents[id]=1
 
     def remove_parent_once(self,id):
+        '''
+        id: int; id of a parent
+        If there are many ways to go to this parent then multiplicity minus one, 
+        otherwise remove this parent
+        '''
         if id in self.parents:
             self.parents[id] -= 1
         if self.parents[id]==0:
             self.parents.pop(id,None)
     
     def remove_child_once(self,id):
+        '''
+        id: int; id of a child
+        If there are many ways to go to this child then multiplicity minus one, 
+        otherwise remove this child
+        '''
         if id in self.children:
             self.children[id] -= 1
         if self.children[id]==0:
             self.children.pop(id,None)
 
     def remove_parent_id(self,id):
-        self.parents.remove(id)
+        '''
+        id: int; id of a parent
+        Remove all routes to this parent
+        '''
+        self.parents.pop(id,None)
 
     def remove_children_id(self,id):
-        self.children.remove(id)
+        '''
+        id: int; id of a child
+        Remove all routes to this child
+        '''
+        self.children.pop(id,None)
 
     def __str__(self):
+        '''
+        return string form of node
+        '''
         s = "id = " + str(self.id) + "\nlabel = " + str(self.label) + "\nparents: "
         for k, v in self.parents.items():
-            s += str(k) + " : " + str(v) + " arrêt(s)\b"
+            s += str(k) + " : " + str(v) + " arrêt(s).   "
         s += "\nchildrens: "
         for k, v in self.children.items():
-            s += str(k) + " : " + str(v) + " arrêt(s)\b"
+            s += str(k) + " : " + str(v) + " arrêt(s).   "
         s += "\n"
         return s
 
     def __repr__(self):
+        '''
+        return string form of node
+        '''
         return str(self)
 
+    def __eq__(self,n):
+        return (self.children == n.children) and (self.parents == n.parents) and (self.id == n.id) and (self.label == n.label)
 
+    def __ne__(self,n):
+        return not self == n
 
 class open_digraph: # for open directed graph
     def __init__(self, inputs, outputs, nodes):
@@ -131,6 +201,10 @@ class open_digraph: # for open directed graph
         '''
         return self.nodes.values()
 
+    def get_node_ids(self):
+        '''
+        return the list of ids of nodes in digraph
+        '''
     def get_node_ids(self):
         '''
         return the list of ids of nodes in digraph
@@ -237,18 +311,190 @@ class open_digraph: # for open directed graph
         for child in cs:
             child.add_parent_id(id)
         self.nodes[id] = nnode
+        return id
 
+
+
+    def remove_edges(self, *args):
+        '''
+        remove one edge between the two nodes which ids are given
+        '''
+        for (src,tgt) in args:
+            nsrc = self.get_node_by_id(src)
+            ntgt = self.get_node_by_id(tgt)
+            nsrc.remove_child_once(tgt)
+            ntgt.remove_parent_once(src)
+            if src in self.inputs:
+                self.inputs.remove(src)
+            if tgt in self.outputs:
+                self.outputs.remove(tgt)
+
+
+
+    def remove_several_parallel_edges(self,*args):
+        '''
+        remove all edges between the two nodes which ids are given
+        '''
+        for (src,tgt) in args:
+            nsrc = self.get_node_by_id(src)
+            ntgt = self.get_node_by_id(tgt)
+            nsrc.remove_children_id(tgt)
+            ntgt.remove_parent_id(src)
+            if src in self.inputs:
+                self.inputs.remove(src)
+            if tgt in self.outputs:
+                self.outputs.remove(tgt)
+
+    def remove_nodes_by_id(self,*args):
+        '''
+        remove all the node with given ids
+        '''
+        for id in args:
+            if id in self.inputs: self.inputs.remove(id)
+            if id in self.outputs: self.outputs.remove(id)
+            node = self.nodes.pop(id)
+            p_ids = node.get_parent_ids()
+            c_ids = node.get_children_ids()
+            parents = self.get_node_by_ids(p_ids)
+            children = self.get_node_by_ids(c_ids)
+            for parent in parents:
+                parent.remove_children_id(id)
+                if parent.id in self.inputs: self.inputs.remove(parent.id)
+            for child in children:
+                child.remove_parent_id(id)
+                if child.id in self.outputs: self.outputs.remove(child.id)
+        
+    def __delitem__(self, key):
+        self.remove_node_by_id(key)
+
+
+    def add_input_node(self,id):
+        '''
+        id: int; the node's id we are pointing at
+        add an input node at the node with given id 
+        '''
+        if id not in self.get_node_ids():
+            raise ValueError("id didn't exist")
+        else:
+            if id in self.inputs: self.inputs.remove(id)
+            if id in self.outputs: self.outputs.remove(id)
+            n_id =self.new_id()
+            noeud = node(n_id,'',dict(),{id:1})
+            self.get_node_by_id(id).add_parent_id(n_id)
+            self.inputs.append(n_id)
+            self.nodes[n_id]=noeud
+    
+    def add_output_node(self,id):
+        '''
+        id: int; the node's id we are departing
+        add an output node at the node with given id 
+        '''
+        if id not in self.get_node_ids():
+            raise ValueError("id didn't exist")
+        else:
+            if id in self.inputs: self.inputs.remove(id)
+            if id in self.outputs: self.outputs.remove(id)
+            n_id =self.new_id()
+            noeud = node(n_id,'',{id:1},dict())
+            self.get_node_by_id(id).add_children_id(n_id)
+            self.outputs.append(n_id)
+            self.nodes[n_id]=noeud
+        
+    def is_well_formed(self):
+        '''
+        return true if the digraph is well formed, false else
+        '''
+
+        for id in self.inputs:
+            if id not in self.nodes.keys():
+                return False
+        for id in self.outputs:
+            if id not in self.nodes.keys():
+                return False
+        for id in self.inputs:
+            if (len(self.nodes[id].get_parent_ids()) != 0):
+                return False
+            else:
+                children = self.nodes[id].get_children_ids()
+                if len(children) != 1: return False
+                for child in children:
+                    if self.get_node_by_id(id).children[child] != 1 : return False
+        for id in self.outputs:
+            if (len(self.nodes[id].get_children_ids()) != 0):
+                return False
+            else:
+                parents = self.nodes[id].get_parent_ids()
+                if len(parents) != 1: return False
+                for parent in parents:
+                    if self.get_node_by_id(id).parents[parent] != 1 : return False
+        for id in self.nodes.keys():
+            if self.nodes[id].get_id() != id:
+                return False
+        for id in self.nodes.keys():
+            for i in self.nodes[id].get_parent_ids():
+                if self.nodes[i].children[id] != self.nodes[id].parents[i]:
+                    return False
+        return True
+
+    def assert_is_well_formed(self):
+        '''
+        return an error if the graph is not well formed
+        '''
+        
+        if not self.is_well_formed():
+            raise Exception("graphe n'est pas bien formé")
+
+    @classmethod
+    def random(n, bound, inputs=0, outputs=0, form="free"):
+        '''
+        
+        '''
+        if form=="free":
+            A = random_int_matrix(n,bound,False)
+        elif form=="DAG":
+            A = random_triangular_int_matrix(n,bound)
+        elif form=="oriented":
+            A = random_oriented_int_matrix(n,bound)
+        elif form=="loop-free":
+            A = random_int_matrix(n,bound)
+        elif form=="undirected":
+            A = random_symmetric_int_matrix(n,bound)
+        elif form=="loop-free undirected":
+            A = random_symmetric_int_matrix()
+        od = graph_from_adjacency_matrix(A)
+        od.set_input_ids(inputs)
+        od.set_output_ids(outputs)
+        return od
+
+    def convert_dict(self):
+        return {i: ids for i, ids in enumerate(self.get_node_by_ids())}
+
+    def adjacency_matrix(self):
+        nb_nodes = len(self.nodes)
+        node_id_to_index = self.convert_dict()
+        adjacency_matrix = [[0 for i in range(nb_nodes)] for j in range(nb_nodes)]
+        for node_id in self.nodes.keys():
+            node_index = node_id_to_index[node_id]
+            node = self.get_node_by_id(node_id)
+            for child_id in node.get_children_ids():
+                child_index = node_id_to_index[child_id]
+                adjacency_matrix[node_index][child_index] = node.children[child_id]
+        return adjacency_matrix
+
+    
     def __str__(self):
         '''
         return string form of digraph
         '''
+
         s = "inputs = "
         for i in self.inputs:
-            s += str(i) + "\b"
+            s += str(i) + " "
         s += "\noutputs: "
         for o in self.outputs:
-            s += str(o) + "\b"
-        for id, node in self.nodes.items():
+            s += str(o) + " "
+        s += "\nnodes:\n"
+        for node in self.nodes.values():
             s += str(node) + "\n"
         return s
 
@@ -257,3 +503,16 @@ class open_digraph: # for open directed graph
         return string form of digraph
         '''
         return str(self)
+
+    def __eq__(self,od):
+        b = (self.inputs == od.inputs and self.outputs == od.outputs)
+        if not b : return False
+        if self.nodes.keys() != od.nodes.keys(): return False
+        else:
+            for id in self.nodes.keys():
+                if(self.get_node_by_id(id) != od.get_node_by_id(id)):
+                    return False
+        return True
+
+    def __ne__(self,od):
+        return not self==od
