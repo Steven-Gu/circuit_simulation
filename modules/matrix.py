@@ -1,4 +1,4 @@
-from open_digraph import open_digraph
+from open_digraph import open_digraph, node
 import random
 
 
@@ -53,10 +53,17 @@ def random_triangular_int_matrix(n, bound, null_diag=True):
     return A
 
 
-def graph_from_adjacency_matrix(A):
-    od = open_digraph.empty()
-    '''for i in len(A) - 1:
-        for j in len(A) - 1:
-            if A[i][j] != 0:
-                children[j] = '''
-    return od
+def graph_from_adjacency_matrix(A, labels=None):
+    nodes = []
+    n_node = len(A)
+    for i in range(n_node):
+        parents = {}
+        children = {}
+        for j in range(n_node):
+            if A[i][j] > 0:
+                children[j] = A[i][j]
+            if A[j][i] > 0:
+                parents[j] = A[j][i]
+        label = '' if labels == None else labels[i]
+        nodes.append(node(i, label, parents, children))
+    return open_digraph({}, {}, nodes)
