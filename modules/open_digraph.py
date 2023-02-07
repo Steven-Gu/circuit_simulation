@@ -1,4 +1,5 @@
 import random
+import graphviz
 from matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
@@ -482,6 +483,26 @@ class open_digraph: # for open directed graph
                 child_index = node_id_to_index[child_id]
                 adjacency_matrix[node_index][child_index] = node.children[child_id]
         return adjacency_matrix
+
+
+    def save_as_dot_file(self, path, verbose=False):
+        '''
+        
+        '''
+        dot = graphviz.digraph()
+        if(verbose):
+            for id, node in enumerate(self.nodes):
+                dot.node(name = str(id),label = node.get_label())
+        else:
+            for id, node in enumerate(self.nodes):
+                dot.node(label = node.get_label())
+
+        for node in self.get_nodes():
+            for k,v in node.children:
+                while(v!=0):
+                    v = v-1
+                    dot.edge(str(node.get_id()),str(k))
+        dot.render(directory = path)
 
     
     def __str__(self):
