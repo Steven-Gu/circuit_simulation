@@ -1,4 +1,5 @@
 import random
+import graphviz
 from matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
@@ -450,24 +451,26 @@ class open_digraph: # for open directed graph
         
         '''
         if form=="free":
-            A = random_int_matrix(n,bound,False)
+            A = random_int_matrix(n,bound)
         elif form=="DAG":
             A = random_triangular_int_matrix(n,bound)
         elif form=="oriented":
             A = random_oriented_int_matrix(n,bound)
         elif form=="loop-free":
-            A = random_int_matrix(n,bound)
+            A = random_int_matrix(n,bound,True)
         elif form=="undirected":
-            A = random_symmetric_int_matrix(n,bound)
+            A = random_symmetric_int_matrix(n,bound,False)
         elif form=="loop-free undirected":
-            A = random_symmetric_int_matrix()
+            A = random_symmetric_int_matrix(n,bound,True)
+        else:
+            raise ValueError("Invalid form specified")
         od = graph_from_adjacency_matrix(A)
         od.set_input_ids(inputs)
         od.set_output_ids(outputs)
         return od
 
     def convert_dict(self):
-        return {i: ids for i, ids in enumerate(self.get_node_by_ids())}
+        return {id: i for i, id in enumerate(self.get_node_ids())}
 
     def adjacency_matrix(self):
         nb_nodes = len(self.nodes)
@@ -480,6 +483,26 @@ class open_digraph: # for open directed graph
                 child_index = node_id_to_index[child_id]
                 adjacency_matrix[node_index][child_index] = node.children[child_id]
         return adjacency_matrix
+
+
+    def save_as_dot_file(self, path, verbose=False):
+        '''
+        
+        '''
+        dot = graphviz.digraph()
+        if(verbose):
+            for id, node in enumerate(self.nodes):
+                dot.node(name = str(id),label = node.get_label())
+        else:
+            for id, node in enumerate(self.nodes):
+                dot.node(label = node.get_label())
+
+        for node in self.get_nodes():
+            for k,v in node.children:
+                while(v!=0):
+                    v = v-1
+                    dot.edge(str(node.get_id()),str(k))
+        dot.render(directory = path)
 
     
     def __str__(self):

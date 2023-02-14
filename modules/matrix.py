@@ -54,6 +54,13 @@ def random_triangular_int_matrix(n, bound, null_diag=True):
 
 
 def graph_from_adjacency_matrix(A):
+    """
+    A:list[list[int]]; A square matrix that represents the connections between nodes in a graph.
+    Each entry in the matrix represents a connection between two nodes.
+    labels:(list[str], optional); A list of labels for each node in the graph. If not provided,
+    the label for each node will be set to an empty string. Defaults to None.
+    Creates an open directed graph from an adjacency matrix representation.                              
+    """
     od = open_digraph.empty()
     '''for i in len(A) - 1:
         for j in len(A) - 1:
