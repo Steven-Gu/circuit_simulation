@@ -130,6 +130,21 @@ class node:
         '''
         self.children.pop(id,None)
 
+    def indegree(self):
+        n = 0
+        for e in self.parents.values():
+            n += e
+        return n
+    
+    def outdegree(self):
+        n = 0
+        for e in self.children.values():
+            n += e
+        return n
+
+    def degree(self):
+        return self.indegree() + self.outdegree()
+
     def __str__(self):
         '''
         return string form of node
@@ -446,6 +461,33 @@ class open_digraph: # for open directed graph
         if not self.is_well_formed():
             raise Exception("graphe n'est pas bien formé")
 
+    def min_id(self):
+        ids = self.nodes.keys()
+        min = ids[0]
+        for id in ids:
+            if id < min :
+                min = id
+        return min
+
+     
+    def max_id(self):
+        ids = self.nodes.keys()
+        max = ids[0]
+        for id in ids:
+            if id > max :
+                max = id
+        return max
+    
+    def shift_indices(self,n):
+        for id in self.inputs:
+            id += n
+        for id in self.outputs:
+            id += n
+        for node in self.get_nodes():
+            node.set_id(node.get_id() + n)
+        self.nodes = {node.id:node for node in self.get_nodes()}
+        
+
     @classmethod
     def random(n, bound, inputs=0, outputs=0, form="free"):
         '''
@@ -518,7 +560,7 @@ class open_digraph: # for open directed graph
         for node_id, node_attrs in parser.node_attrs.items():
             if 'label' in node_attrs:
                 label = node_attrs['label']
-                new_node = Node(node_id, label)
+                new_node = node(node_id, label)
                 nodes[node_id] = new_node
                 if label == 'input':
                     input_nodes[node_id] = new_node
@@ -574,3 +616,39 @@ class open_digraph: # for open directed graph
     def __ne__(self,od):
         return not self==od
             
+
+class bool_circ(open_digraph):
+    def __init__(self, inputs, outputs, nodes):
+        super().__init__(inputs, outputs, nodes)
+        if not self.is_well_formed(self):
+            raise ValueError("Not a circuit!")
+
+    def is_acyclic(self):
+        g = self.copy()
+        def bis(g):
+            if g.get_nodes() == []:
+                return True
+            else:
+                feuille = 0
+                for node in g.get_nodes():
+                    if node.children() == dict():
+                        feuille = node
+                        break
+                if feuille == 0 : return False
+                else: return g.bis(g.remove_nodes_by_id(feuille.get_id()))
+        return bis(g)
+
+    def is_well_formed(self):
+        if not self.is_acyclic():
+            return False
+        for i in self.nodes.keys():
+            node = self.get_node_by_id(i)
+            label = node.get_label()
+            if label == '&' or label == '|' or label == '~':
+                if node.outdegree() != 1:
+                    return False
+            if label == '' or label == '~':
+                if node.indegree() != 1:
+                    return False
+        return True
+        
