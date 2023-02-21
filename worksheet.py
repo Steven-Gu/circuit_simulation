@@ -9,7 +9,7 @@ i1 = node(4, 'i1', {}, {0:1})
 o0 = node(5, 'o0', {1:1}, {})
 o1 = node(6, 'o1', {2:1}, {})
 od = open_digraph([3,4], [5,6], [n0,n1,n2,i0,i1,o0,o1])
-print(od)
+'''print(od)
 
 print('Class node:')
 for method in dir(node):
@@ -22,3 +22,6 @@ for method in dir(open_digraph):
     print(method)
     print(getdoc(eval('open_digraph.'+method)))
     print()
+'''
+od.save_as_dot_file('dots/',False)
+od2 = open_digraph.from_dot_file('dots/Digraph.gv')
