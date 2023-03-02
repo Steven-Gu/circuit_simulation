@@ -1,6 +1,7 @@
 import random
 import graphviz
-from matrix import *
+import re
+from modules.matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
         '''
@@ -128,6 +129,21 @@ class node:
         Remove all routes to this child
         '''
         self.children.pop(id,None)
+
+    def indegree(self):
+        n = 0
+        for e in self.parents.values():
+            n += e
+        return n
+    
+    def outdegree(self):
+        n = 0
+        for e in self.children.values():
+            n += e
+        return n
+
+    def degree(self):
+        return self.indegree() + self.outdegree()
 
     def __str__(self):
         '''
@@ -445,6 +461,33 @@ class open_digraph: # for open directed graph
         if not self.is_well_formed():
             raise Exception("graphe n'est pas bien formé")
 
+    def min_id(self):
+        ids = self.nodes.keys()
+        min = ids[0]
+        for id in ids:
+            if id < min :
+                min = id
+        return min
+
+     
+    def max_id(self):
+        ids = self.nodes.keys()
+        max = ids[0]
+        for id in ids:
+            if id > max :
+                max = id
+        return max
+    
+    def shift_indices(self,n):
+        for id in self.inputs:
+            id += n
+        for id in self.outputs:
+            id += n
+        for node in self.get_nodes():
+            node.set_id(node.get_id() + n)
+        self.nodes = {node.id:node for node in self.get_nodes()}
+        
+
     @classmethod
     def random(n, bound, inputs=0, outputs=0, form="free"):
         '''
@@ -486,24 +529,57 @@ class open_digraph: # for open directed graph
 
 
     def save_as_dot_file(self, path, verbose=False):
-        '''
-        
-        '''
-        dot = graphviz.digraph()
-        if(verbose):
-            for id, node in enumerate(self.nodes):
-                dot.node(name = str(id),label = node.get_label())
-        else:
-            for id, node in enumerate(self.nodes):
-                dot.node(label = node.get_label())
-
+        g = graphviz.Digraph()
+        for node_id in self.inputs:
+            g.node(str(node_id), label='input')
+        for node_id in self.outputs:
+            g.node(str(node_id), label='output')
+            
         for node in self.get_nodes():
-            for k,v in node.children:
+            node_label = f'{node.label} ({node.id})' if verbose else node.label
+            g.node(str(node.id), label=node_label)
+            for (k,v) in node.children.items():
                 while(v!=0):
                     v = v-1
-                    dot.edge(str(node.get_id()),str(k))
-        dot.render(directory = path)
+                    g.edge(str(node.get_id()),str(k))
+        g.render(directory=path)
 
+    @classmethod
+    def from_dot_file(cls, path):
+        with open(path, 'r') as dot_file:
+            dot_contents = dot_file.read()
+
+        parser = graphviz.parser.Parser()
+        parser.parse(dot_contents)
+
+        nodes = {}
+        input_nodes = {}
+        output_nodes = {}
+
+        # create all the nodes
+        for node_id, node_attrs in parser.node_attrs.items():
+            if 'label' in node_attrs:
+                label = node_attrs['label']
+                new_node = node(node_id, label)
+                nodes[node_id] = new_node
+                if label == 'input':
+                    input_nodes[node_id] = new_node
+                elif label == 'output':
+                    output_nodes[node_id] = new_node
+
+        # add edges to the nodes
+        for parent_id, child_ids in parser.edges.items():
+            for child_id in child_ids:
+                nodes[child_id].add_parent(parent_id)
+                nodes[parent_id].add_child(child_id)
+
+        # create the OpenDigraph object
+        open_digraph = cls.empty()
+        open_digraph.nodes = nodes
+        open_digraph.input_nodes = input_nodes
+        open_digraph.output_nodes = output_nodes
+
+        return open_digraph
     
     def __str__(self):
         '''
@@ -539,3 +615,40 @@ class open_digraph: # for open directed graph
 
     def __ne__(self,od):
         return not self==od
+            
+
+class bool_circ(open_digraph):
+    def __init__(self, inputs, outputs, nodes):
+        super().__init__(inputs, outputs, nodes)
+        if not self.is_well_formed(self):
+            raise ValueError("Not a circuit!")
+
+    def is_acyclic(self):
+        g = self.copy()
+        def bis(g):
+            if g.get_nodes() == []:
+                return True
+            else:
+                feuille = 0
+                for node in g.get_nodes():
+                    if node.children() == dict():
+                        feuille = node
+                        break
+                if feuille == 0 : return False
+                else: return g.bis(g.remove_nodes_by_id(feuille.get_id()))
+        return bis(g)
+
+    def is_well_formed(self):
+        if not self.is_acyclic():
+            return False
+        for i in self.nodes.keys():
+            node = self.get_node_by_id(i)
+            label = node.get_label()
+            if label == '&' or label == '|' or label == '~':
+                if node.outdegree() != 1:
+                    return False
+            if label == '' or label == '~':
+                if node.indegree() != 1:
+                    return False
+        return True
+        

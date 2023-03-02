@@ -1,4 +1,4 @@
-from open_digraph import open_digraph
+from modules.open_digraph import *
 import random
 
 
