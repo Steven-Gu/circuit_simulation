@@ -42,7 +42,7 @@ class node:
         '''
         return a node with same id,label,parents and children
         '''
-        return node (self.id, self.label, self.parents, self.children)
+        return node (self.id, self.label, self.parents.copy(), self.children.copy())
 
     def set_id(self,id):
         '''
@@ -188,11 +188,20 @@ class open_digraph: # for open directed graph
         '''
         return cls([],[],dict())
 
+    @classmethod
+    def identity(cls, n):
+        od = cls.empty()
+        for i in range(n): od.add_node()
+        od.set_input_ids(od.get_node_ids())
+        for id in od.get_node_ids():
+            od.add_output_node(id)
+        return od
+
     def copy(self):
         '''
         copy and return myself
         '''
-        return open_digraph(self.inputs, self.outputs, self.nodes.values())
+        return open_digraph(self.inputs, self.outputs, self.nodes.values().copy())
 
     def get_input_ids(self):
         '''
@@ -581,6 +590,178 @@ class open_digraph: # for open directed graph
 
         return open_digraph
     
+    def iparallel (self,g):
+        self.shift_indices(g.max_id+1)
+        self.inputs += g.inputs
+        self.outputs += g.outputs
+        self.nodes = self.nodes.update(g.nodes)
+
+    @classmethod
+    def parallel (cls,f,g):
+        od = f.copy()
+        return od.iparallel(g)
+
+    def icompose(self,f):
+        if(len(self.inputs)!=len(f.outputs)):
+            raise Exception("different input's number and output's number")
+        self.shift_indices(f.max_id + 1)
+        l1 = []
+        l2 = []
+        #get all outputs' parents in f
+        for i in f.outputs:
+            n = f.get_node_by_id(i)
+            l1.append(f.get_node_by_id(n.get_parent_ids[0]).copy())
+        #get all inputs' children in f
+        for j in self.inputs:
+            n = self.get_node_by_id(j)
+            l2.append(self.get_node_by_id(n.get_children_ids[0]))
+        self.inputs = f.inputs
+        L = f.get_nodes()
+        #add nodes into dict self.nodes
+        for n in L:
+            if(n.get_id() not in f.outputs and n.get_id() not in [n.get_id() for n in l1]):
+                self.nodes[n.get_id()] = n
+        #link input's child and output's parent of two graph
+        for k in range(len(l1)):
+            l1[k].children[l2[k].get_id()] = 1
+            self.nodes[l1[k].get_id()] = l1[k]
+            l2[k].parents[l1[k].get_id()] = 1
+
+    @classmethod
+    def compose(cls,f,g):
+        '''
+        f -> g
+        '''
+        od = g.copy()
+        return od.icompose(f)
+
+    def list_connected_components(self):
+        components = []
+        visited = set()
+        for node in self.get_nodes() :
+            if node not in visited:
+                nodes = []
+                stack = [node]
+                while stack :
+                    current_node = stack.pop()
+                    if current_node not in visited:
+                        visited.add(current_node)
+                        nodes.append(current_node)
+
+                        stack.extend(parent for parent in current_node.parents if parent not in visited)
+                        stack.extend(child for child in current_node.children if child not in visited)
+
+                component = open_digraph([],[],nodes)
+                components.append(component)
+        return components
+
+    def connected_components(self):
+        L = self.list_connected_components()
+        D = {}
+        for id,node in self.nodes.items():
+            k = 0
+            for digraph in L:
+                if node in list(digraph.nodes.values()):
+                    D[id] = k
+                    break
+                k += 1
+        return (len(L),D)
+    
+
+    def dijkstra(self, src, tgt=None, direction=None):
+        def min(l, dist):
+            u = l[0]
+            for v in l:
+                if dist[v] < dist[u]:
+                    u = v
+            return u
+        Q = [src]
+        dist = {src:0}
+        prev = dict()
+        while Q :
+            u = min(Q,dist)
+            Q.remove(u)
+            if u == tgt:
+                break
+            if direction == -1:
+                neighbours = self.get_node_by_ids(u.get_parent_ids())
+            elif direction == 1:
+                neighbours = self.get_node_by_ids(u.get_children_ids())
+            else:
+                neighbours = self.get_node_by_ids(u.get_parent_ids()).extend(self.get_node_by_ids(u.get_children_ids()))
+            for v in neighbours:
+                if v not in dist.keys():
+                    Q.append(v)
+                if v not in dist.keys() or dist[v] > dist[u] + 1:
+                    dist[v] = dist[u] + 1
+                    prev[v] = u
+        return dist,prev
+    
+    def shortest_path(self, u, v, direction=None):
+        dist, prev = self.dijkstra(u, tgt=v, direction=direction)
+        if v not in dist:
+            return None
+        path = [v]
+        tmp = v
+        while tmp != u:
+            tmp = prev[tmp]
+            path.append(tmp)
+        path.reverse()
+        return dist[v], path
+    
+
+    def ancestor_common_distance(self,a,b):
+        dist_a, prev_a = self.dijkstra(a,direction=-1)
+        dist_b, prev_b = self.dijkstra(b,direction=-1)
+        dist=dict()
+        for node in prev_a.keys():
+            if node in prev_b.keys():
+                dist[node] = (dist_a[node],dist_b[node])
+        return dist
+    
+
+    def tri_top(self):
+        tri = []
+        currunt_graph = self.copy()
+        while currunt_graph.nodes :
+            l = []
+            for id in currunt_graph.nodes.keys() :
+                if self.get_node_by_id(id).parents == {} :
+                    l.append(id)
+            if l==[]:
+                raise ValueError("est cyclique!")
+            currunt_graph.remove_nodes_by_id(l)
+            tri.append(l)
+        return tri
+    
+    def n_Prof(id,self):
+        tri = self.tri_top()
+        k = 0
+        for l in tri:
+            if id in l:
+                return k
+            else: k += 1
+
+    def prof(self):
+        return len(self.tri_top()) - 1
+
+    def max_path(self, u, v):
+        tri = self.tri_top()
+        k = self.n_prof(u)
+        dist = {}
+        dist[u] = 0
+        prev = {}
+        prev[u] = []
+        while v not in dist.keys():
+            k+=1
+            for id in tri[k]:
+                node = self.get_node_by_id(id)
+                #check if it has a parent in dist
+                for i in node.get_parent_ids():
+                    if i in dist.keys():
+                        dist[id] = dist[i] + 1
+                        prev[id] = prev[i].append(id)
+        return (prev[v],dist[v])
     def __str__(self):
         '''
         return string form of digraph
