@@ -24,4 +24,4 @@ for method in dir(open_digraph):
     print()
 '''
 od.save_as_dot_file('dots/',False)
-od2 = open_digraph.from_dot_file('dots/Digraph.gv')
+#od2 = open_digraph.from_dot_file('dots/Digraph.gv')
