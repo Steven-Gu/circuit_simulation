@@ -146,7 +146,27 @@ class Open_DiagraphTest(unittest.TestCase):
         odn.add_input_node(3)
         odn.assert_is_well_formed()
 
-class TD8_Test(unittest.TestCase):
+
+class Dot_Test(unittest.TestCase):
+    def setUp(self):
+        self.n0 = node(0,'a',{},{3:1})
+        self.n1 = node(1,'b',{},{5:1,4:1,8:1})
+        self.n2 = node(2,'c',{},{4:1})
+        self.n3 = node(3,'d',{0:1},{5:1,6:1,7:1})
+        self.n4 = node(4,'e',{1:1,2:1},{6:1})
+        self.n5 = node(5,'f',{3:1,1:1},{7:1})
+        self.n6 = node(6,'g',{3:1,4:1},{8:1,9:1})
+        self.n7 = node(7,'h',{3:1,5:1},{})
+        self.n8 = node(8,'i',{1:1,6:1},{})
+        self.n9 = node(9,'j',{6:1},{})
+        self.od = open_digraph([],[],[self.n0,self.n1,self.n2,self.n3,self.n4,self.n5,self.n6,self.n7,self.n8,self.n9])
+    
+    def TestSaveAndRead(self):
+        self.od.save_as_dot_file('dots/',True)
+        od2 = open_digraph.from_dot_file('dots/Digraph.gv')
+        self.assertEqual(self.od,od2)
+
+class Path_Test(unittest.TestCase):
     def setUp(self):
         self.n0 = node(0,'a',{},{3:1})
         self.n1 = node(1,'b',{},{5:1,4:1,8:1})
@@ -160,6 +180,14 @@ class TD8_Test(unittest.TestCase):
         self.n9 = node(9,'j',{6:1},{})
         self.od = open_digraph([],[],[self.n0,self.n1,self.n2,self.n3,self.n4,self.n5,self.n6,self.n7,self.n8,self.n9])
 
+    def test_Dijkstra(self):
+        d4 = ({4: 0, 1: 1, 2: 1, 6: 1, 5: 2, 8: 2, 3: 2, 9: 2, 7: 3, 0: 3}, {1: 4, 2: 4, 6: 4, 5: 1, 8: 1, 3: 6, 9: 6, 7: 5, 0: 3})
+        d9 = ({9: 0, 6: 1, 3: 2, 4: 2, 8: 2, 0: 3, 5: 3, 7: 3, 1: 3, 2: 3}, {6: 9, 3: 6, 4: 6, 8: 6, 0: 3, 5: 3, 7: 3, 1: 4, 2: 4})
+        d0 = ({0: 0, 3: 1, 5: 2, 6: 2, 7: 2, 1: 3, 4: 3, 8: 3, 9: 3, 2: 4}, {3: 0, 5: 3, 6: 3, 7: 3, 1: 5, 4: 6, 8: 6, 9: 6, 2: 4})
+        self.assertEqual(self.od.dijkstra(9),d9)
+        self.assertEqual(self.od.dijkstra(4),d4)
+        self.assertEqual(self.od.dijkstra(0),d0)
+        
     def test_tri_top(self):
         l = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]]
         self.assertEqual(self.od.tri_top(),l)

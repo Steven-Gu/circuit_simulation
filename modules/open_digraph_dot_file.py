@@ -1,4 +1,6 @@
 import graphviz
+import re
+import os
 from modules.node import node
 class open_digraph_dot_file:
     def save_as_dot_file(self, path, verbose=False):
@@ -19,37 +21,34 @@ class open_digraph_dot_file:
 
     @classmethod
     def from_dot_file(cls, path):
-        with open(path, 'r') as dot_file:
-            dot_contents = dot_file.read()
-
-        parser = graphviz.parser.Parser()
-        parser.parse(dot_contents)
-
-        nodes = {}
-        input_nodes = {}
-        output_nodes = {}
-
-        
-        for node_id, node_attrs in parser.node_attrs.items():
-            if 'label' in node_attrs:
-                label = node_attrs['label']
-                new_node = node(node_id, label)
-                nodes[node_id] = new_node
-                if label == 'input':
-                    input_nodes[node_id] = new_node
-                elif label == 'output':
-                    output_nodes[node_id] = new_node
-
-        
-        for parent_id, child_ids in parser.edges.items():
-            for child_id in child_ids:
-                nodes[child_id].add_parent(parent_id)
-                nodes[parent_id].add_child(child_id)
-
-        
-        open_digraph = cls.empty()
-        open_digraph.nodes = nodes
-        open_digraph.input_nodes = input_nodes
-        open_digraph.output_nodes = output_nodes
-
-        return open_digraph
+        nodes = dict()
+        with open(path, 'r') as f:
+            dot = f.read() 
+            node_pattern = re.compile(r'\s*(\d+)\s+\[label="(\w+)')
+            edge_pattern = re.compile(r'\s*(\d+)\s+->\s+(\d+)')
+            for line in dot.split('\n'):
+                match = node_pattern.match(line)
+                if match:
+                    id, label = match.groups()
+                    if int(id) not in nodes.keys():
+                        nodes[int(id)]=(node(int(id), label,{},{}))
+                    else:
+                        nodes[int(id)].set_label(label)
+                else:
+                    match = edge_pattern.match(line)
+                    if match:
+                        source, target = match.groups()
+                        source_id = int(source)
+                        target_id = int(target)
+                        nodes[source_id].add_children_id(target_id)
+                        if target_id not in nodes.keys():
+                            nodes[target_id] = node(target_id,'',{},{})
+                        nodes[target_id].add_parent_id(source_id)
+        return cls([],[],nodes.values())
+    
+    def display(self):
+        self.save_as_dot_file('/dots',True)
+        #version Linux
+        #os.system('envice /dots/Digraph.gv.pdf')
+        #version Mac
+        os.system('open -a Preview \dots/Digraph.gv.pdf')

@@ -128,8 +128,8 @@ class open_digraph_path:
         k = self.n_Prof(u)
         dist = {}
         dist[u] = 0
-        prev = {}
-        prev[u] = [u]
+        path = {}
+        path[u] = [u]
         while ((v not in dist.keys())and(k < len(tri)-1)):
             k += 1
             for id in tri[k]:
@@ -137,8 +137,8 @@ class open_digraph_path:
                 for i in node.get_parent_ids():
                     if i in dist.keys():
                         dist[id] = dist[i] + 1
-                        prev[id] = prev[i] + [id]
+                        path[id] = path[i] + [id]
         if v in dist.keys():
-            return (prev[v], dist[v])
+            return (path[v], dist[v])
         else:
             return None
