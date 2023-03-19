@@ -148,3 +148,36 @@ class Open_DiagraphTest(unittest.TestCase):
 
 if __name__ == '__main__': # the following code is called only when
     unittest.main() # precisely this file is run
+
+class TD8_Test(unittest.TestCase):
+    def setUp(self):
+        self.n0 = node(0,'a',{},{3:1})
+        self.n1 = node(1,'b',{},{5:1,4:1,8:1})
+        self.n2 = node(2,'c',{},{4:1})
+        self.n3 = node(3,'d',{0:1},{5:1,6:1,7:1})
+        self.n4 = node(4,'e',{1:1,2:1},{6:1})
+        self.n5 = node(5,'f',{3:1,1:1},{7:1})
+        self.n6 = node(6,'g',{3:1,4:1},{8:1,9:1})
+        self.n7 = node(7,'h',{3:1,5:1},{})
+        self.n8 = node(8,'i',{1:1,6:1},{})
+        self.n9 = node(9,'j',{6:1},{})
+        self.od = open_digraph([],[],[self.n0,self.n1,self.n2,self.n3,self.n4,self.n5,self.n6,self.n7,self.n8,self.n9])
+
+    def test_tri_top(self):
+        l = [[0, 1, 2], [3, 4], [5, 6], [7, 8, 9]]
+        self.assertEqual(self.od.tri_top(),l)
+
+    def test_prof(self):
+        self.assertEqual(self.od.prof(),3)
+
+    def test_n_prof(self):
+        self.assertEqual(self.od.n_Prof(0),0)
+        self.assertEqual(self.od.n_Prof(4),1)
+        self.assertEqual(self.od.n_Prof(5),2)
+        self.assertEqual(self.od.n_Prof(7),3)
+    
+    def test_max_path(self):
+        self.assertEqual(self.od.max_path(0,5),([0, 3, 5], 2))
+        self.assertEqual(self.od.max_path(1,5),([1, 5], 1))
+        self.assertEqual(self.od.max_path(3,9),([3, 6, 9], 2))
+        self.assertEqual(self.od.max_path(7,9),None)

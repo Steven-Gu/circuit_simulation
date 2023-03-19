@@ -1,6 +1,7 @@
 import random
 import graphviz
 import re
+import copy
 from modules.matrix import *
 class node:
     def __init__(self, identity, label, parents, children):
@@ -42,7 +43,9 @@ class node:
         '''
         return a node with same id,label,parents and children
         '''
-        return node (self.id, self.label, self.parents.copy(), self.children.copy())
+        parents_copy = copy.deepcopy(self.parents)
+        children_copy = copy.deepcopy(self.children)
+        return node(self.id, self.label, parents_copy, children_copy)
 
     def set_id(self,id):
         '''
@@ -201,7 +204,11 @@ class open_digraph: # for open directed graph
         '''
         copy and return myself
         '''
-        return open_digraph(self.inputs, self.outputs, self.nodes.values().copy())
+        new_nodes = []
+        for node in list(self.nodes.values()):
+            new_node = node.copy()
+            new_nodes.append(new_node)
+        return open_digraph(self.inputs, self.outputs, new_nodes)
 
     def get_input_ids(self):
         '''
@@ -376,6 +383,7 @@ class open_digraph: # for open directed graph
         remove all the node with given ids
         '''
         for id in args:
+            
             if id in self.inputs: self.inputs.remove(id)
             if id in self.outputs: self.outputs.remove(id)
             node = self.nodes.pop(id)
@@ -722,19 +730,20 @@ class open_digraph: # for open directed graph
 
     def tri_top(self):
         tri = []
-        currunt_graph = self.copy()
-        while currunt_graph.nodes :
+        current_graph = self.copy()
+        while current_graph.nodes :
             l = []
-            for id in currunt_graph.nodes.keys() :
-                if self.get_node_by_id(id).parents == {} :
+            for id in list(current_graph.nodes.keys()) :
+                if current_graph.get_node_by_id(id).parents == {} :
                     l.append(id)
             if l==[]:
                 raise ValueError("est cyclique!")
-            currunt_graph.remove_nodes_by_id(l)
+            current_graph.remove_nodes_by_id(*l)
             tri.append(l)
+
         return tri
     
-    def n_Prof(id,self):
+    def n_Prof(self,id):
         tri = self.tri_top()
         k = 0
         for l in tri:
@@ -743,25 +752,29 @@ class open_digraph: # for open directed graph
             else: k += 1
 
     def prof(self):
-        return len(self.tri_top()) - 1
+        l = self.tri_top()
+        return len(l) - 1
 
     def max_path(self, u, v):
         tri = self.tri_top()
-        k = self.n_prof(u)
+        k = self.n_Prof(u)
         dist = {}
         dist[u] = 0
         prev = {}
-        prev[u] = []
-        while v not in dist.keys():
-            k+=1
+        prev[u] = [u]
+        while ((v not in dist.keys())and(k < len(tri)-1)):
+            k += 1
             for id in tri[k]:
                 node = self.get_node_by_id(id)
-                #check if it has a parent in dist
+                # check if it has a parent in dist
                 for i in node.get_parent_ids():
                     if i in dist.keys():
                         dist[id] = dist[i] + 1
-                        prev[id] = prev[i].append(id)
-        return (prev[v],dist[v])
+                        prev[id] = prev[i] + [id]
+        if v in dist.keys():
+            return (prev[v], dist[v])
+        else:
+            return None
     def __str__(self):
         '''
         return string form of digraph
