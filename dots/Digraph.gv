@@ -1,21 +1,24 @@
 digraph {
-	3 [label=input]
-	4 [label=input]
-	5 [label=output]
-	6 [label=output]
 	0 [label=a]
-	0 -> 1
-	0 -> 2
+	0 -> 3
 	1 [label=b]
-	1 -> 2
-	1 -> 2
 	1 -> 5
+	1 -> 4
+	1 -> 8
 	2 [label=c]
-	2 -> 6
-	3 [label=i0]
-	3 -> 0
-	4 [label=i1]
-	4 -> 0
-	5 [label=o0]
-	6 [label=o1]
+	2 -> 4
+	3 [label=d]
+	3 -> 5
+	3 -> 6
+	3 -> 7
+	4 [label=e]
+	4 -> 6
+	5 [label=f]
+	5 -> 7
+	6 [label=g]
+	6 -> 8
+	6 -> 9
+	7 [label=h]
+	8 [label=i]
+	9 [label=j]
 }

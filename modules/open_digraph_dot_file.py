@@ -28,7 +28,7 @@ class open_digraph_dot_file:
         input_nodes = {}
         output_nodes = {}
 
-        # create all the nodes
+        
         for node_id, node_attrs in parser.node_attrs.items():
             if 'label' in node_attrs:
                 label = node_attrs['label']
@@ -39,13 +39,13 @@ class open_digraph_dot_file:
                 elif label == 'output':
                     output_nodes[node_id] = new_node
 
-        # add edges to the nodes
+        
         for parent_id, child_ids in parser.edges.items():
             for child_id in child_ids:
                 nodes[child_id].add_parent(parent_id)
                 nodes[parent_id].add_child(child_id)
 
-        # create the OpenDigraph object
+        
         open_digraph = cls.empty()
         open_digraph.nodes = nodes
         open_digraph.input_nodes = input_nodes

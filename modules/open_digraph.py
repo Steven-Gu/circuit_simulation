@@ -1,3 +1,4 @@
+import copy
 from modules.matrix import open_digraph_matrix
 from modules.open_digraph_get_set import open_digraph_get_set
 from modules.open_digraph_add_remove import open_digraph_add_remove
@@ -203,7 +204,7 @@ class open_digraph(open_digraph_get_set,open_digraph_add_remove,open_digraph_dot
         '''
         copy and return myself
         '''
-        return open_digraph(self.inputs, self.outputs, list(self.nodes.values()).copy())
+        return open_digraph(self.inputs, self.outputs, copy.deepcopy(list(self.nodes.values())))
 
          
     def is_well_formed(self):
@@ -287,12 +288,22 @@ class open_digraph(open_digraph_get_set,open_digraph_add_remove,open_digraph_dot
             
 
 class bool_circ(open_digraph):
-    def __init__(self, inputs, outputs, nodes):
-        super().__init__(inputs, outputs, nodes)
+    def init(self, inputs, outputs, nodes):
+        '''
+        inputs: list of int; ids of input nodes
+        outputs: list of int; ids of output nodes
+        nodes: list of node; list of nodes in the circuit
+        Raises ValueError: If the graph is not well-formed (e.g. contains cycles).
+        '''
+        super().init(inputs, outputs, nodes)
         if not self.is_well_formed(self):
             raise ValueError("Not a circuit!")
 
     def is_acyclic(self):
+        '''
+        return a bool: True if the circuit is acyclic, False otherwise.
+        Check if the circuit is acyclic.
+        '''
         g = self.copy()
         def bis(g):
             if g.get_nodes() == []:
@@ -308,6 +319,10 @@ class bool_circ(open_digraph):
         return bis(g)
 
     def is_well_formed(self):
+        '''
+        return a bool: True if the circuit is well-formed, False otherwise.
+        Check if the circuit is well-formed (acyclic, and each node has appropriate indegree and outdegree).
+        '''
         if not self.is_acyclic():
             return False
         for i in self.nodes.keys():
@@ -320,4 +335,3 @@ class bool_circ(open_digraph):
                 if node.indegree() != 1:
                     return False
         return True
-        

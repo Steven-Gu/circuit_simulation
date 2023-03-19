@@ -25,10 +25,7 @@ class open_digraph_circuit:
             node.set_id(node.get_id() + n)
         self.nodes = {node.id:node for node in self.get_nodes()}
         
-
-    
-
-    
+ 
     def iparallel (self,g):
         self.shift_indices(g.max_id+1)
         self.inputs += g.inputs
@@ -46,21 +43,21 @@ class open_digraph_circuit:
         self.shift_indices(f.max_id + 1)
         l1 = []
         l2 = []
-        #get all outputs' parents in f
+        
         for i in f.outputs:
             n = f.get_node_by_id(i)
             l1.append(f.get_node_by_id(n.get_parent_ids[0]).copy())
-        #get all inputs' children in f
+        
         for j in self.inputs:
             n = self.get_node_by_id(j)
             l2.append(self.get_node_by_id(n.get_children_ids[0]))
         self.inputs = f.inputs
         L = f.get_nodes()
-        #add nodes into dict self.nodes
+        
         for n in L:
             if(n.get_id() not in f.outputs and n.get_id() not in [n.get_id() for n in l1]):
                 self.nodes[n.get_id()] = n
-        #link input's child and output's parent of two graph
+        
         for k in range(len(l1)):
             l1[k].children[l2[k].get_id()] = 1
             self.nodes[l1[k].get_id()] = l1[k]
