@@ -684,15 +684,16 @@ class open_digraph: # for open directed graph
             if u == tgt:
                 break
             if direction == -1:
-                neighbours = self.get_node_by_ids(u.get_parent_ids())
+                neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_parent_ids())
             elif direction == 1:
-                neighbours = self.get_node_by_ids(u.get_children_ids())
+                neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_children_ids())
             else:
-                neighbours = self.get_node_by_ids(u.get_parent_ids()).extend(self.get_node_by_ids(u.get_children_ids()))
+                neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_parent_ids()).extend(self.get_node_by_ids(self.get_node_by_id(u).get_children_ids()))
             for v in neighbours:
-                if v not in dist.keys():
-                    Q.append(v)
-                if v not in dist.keys() or dist[v] > dist[u] + 1:
+                idv = v.get_id()
+                if idv not in dist.keys():
+                    Q.append(idv)
+                if idv not in dist.keys() or dist[v] > dist[u] + 1:
                     dist[v] = dist[u] + 1
                     prev[v] = u
         return dist,prev
