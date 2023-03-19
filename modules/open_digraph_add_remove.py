@@ -1,4 +1,5 @@
 import random
+from modules.node import node
 class open_digraph_add_remove:
 
     def add_input_id(self,id):

@@ -1,4 +1,5 @@
 from modules.open_digraph import *
+from modules.node import node
 from inspect import *
 '''
 n0 = node(0, 'a', {3:1, 4:1}, {1:1, 2:1})

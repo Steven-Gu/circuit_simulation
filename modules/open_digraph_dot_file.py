@@ -1,4 +1,5 @@
 import graphviz
+from modules.node import node
 class open_digraph_dot_file:
     def save_as_dot_file(self, path, verbose=False):
         g = graphviz.Digraph()

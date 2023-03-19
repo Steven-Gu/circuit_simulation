@@ -10,7 +10,7 @@ class open_digraph_path:
         Computes the shortest distance from node src to node tgt or all nodes if tgt is None
         in the direction specified by direction. If direction is None, it considers both directions.
         '''
-        def min(l, dist):
+        def get_min(l, dist):
             u = l[0]
             for v in l:
                 if dist[v] < dist[u]:
@@ -20,7 +20,7 @@ class open_digraph_path:
         dist = {src:0}
         prev = dict()
         while Q :
-            u = min(Q,dist)
+            u = get_min(Q,dist)
             Q.remove(u)
             if u == tgt:
                 break
@@ -29,14 +29,14 @@ class open_digraph_path:
             elif direction == 1:
                 neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_children_ids())
             else:
-                neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_parent_ids()).extend(self.get_node_by_ids(self.get_node_by_id(u).get_children_ids()))
+                neighbours = self.get_node_by_ids(self.get_node_by_id(u).get_parent_ids()) + self.get_node_by_ids(self.get_node_by_id(u).get_children_ids())
             for v in neighbours:
                 idv = v.get_id()
                 if idv not in dist.keys():
                     Q.append(idv)
-                if idv not in dist.keys() or dist[v] > dist[u] + 1:
-                    dist[v] = dist[u] + 1
-                    prev[v] = u
+                if idv not in dist.keys() or dist[idv] > dist[u] + 1:
+                    dist[idv] = dist[u] + 1
+                    prev[idv] = u
         return dist,prev
     
     def shortest_path(self, u, v, direction=None):
@@ -116,17 +116,24 @@ class open_digraph_path:
         return len(self.tri_top()) - 1
 
     def max_path(self, u, v):
+        '''
+        u : int ; The id of the starting node.
+        v : int ; The id of the ending node.
+        return a tuple containing two elements: 
+            1. A list representing the maximum path from u to v. If there are multiple maximum paths, it returns one of them.
+            2. An integer representing the length of the maximum path.
+        Computes the maximum path from node u to node v in a graph.
+        '''
         tri = self.tri_top()
         k = self.n_Prof(u)
         dist = {}
         dist[u] = 0
         prev = {}
         prev[u] = [u]
-        while v not in dist.keys():
+        while ((v not in dist.keys())and(k < len(tri)-1)):
             k += 1
             for id in tri[k]:
                 node = self.get_node_by_id(id)
-                # check if it has a parent in dist
                 for i in node.get_parent_ids():
                     if i in dist.keys():
                         dist[id] = dist[i] + 1
