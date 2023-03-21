@@ -52,6 +52,7 @@ class open_digraph_add_remove:
         parents: int->int dict; maps a parent node's id to its multiplicity
         children: int->int dict; maps a child node's id to its multiplicity
         add a new node to the open_digraph
+        return the id of the new node
         '''
         id = self.new_id()
         p = dict() if parents == None else parents

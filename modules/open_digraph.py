@@ -1,4 +1,5 @@
 import copy
+from modules.node import node
 from modules.open_digraph_matrix import open_digraph_matrix
 from modules.open_digraph_get_set import open_digraph_get_set
 from modules.open_digraph_add_remove import open_digraph_add_remove
@@ -118,6 +119,16 @@ class open_digraph(open_digraph_get_set,open_digraph_add_remove,open_digraph_dot
 
     def __ne__(self,od):
         return not self==od
+    
+    def fusion(self, id_1, id_2):
+        node_2 = self.get_node_by_id(id_2)
+        self.remove_nodes_by_id(id_2)
+        for id, count in node_2.parents.items():
+            for _ in range(count):
+                self.add_edge(id,id_1)
+        for id, count in node_2.children.items():
+            for _ in range(count):
+                self.add_edge(id_1,id)
             
 
 class bool_circ(open_digraph):
@@ -168,3 +179,49 @@ class bool_circ(open_digraph):
                 if node.indegree() != 1:
                     return False
         return True
+    
+    def parse_parentheses(self, *args):
+        gs = self.empty()
+        var = set()
+        for s in args:
+            g = self.empty()
+            current_node = g.add_node()
+            s2 = ''
+            isvar = False
+            for char in s:
+                if char == '(' :
+                    if(isvar): var.add(s2)
+                    g.get_node_by_id(current_node).set_label(s2)
+                    parent = g.add_node()
+                    g.add_edge(parent,current_node)
+                    current_node = parent
+                    s2 = ''
+                    isvar = False
+                elif char == ')':
+                    if(isvar): var.add(s2)
+                    g.get_node_by_id(current_node).set_label(s2)
+                    children = g.get_node_by_id(current_node).get_children_ids()[0]
+                    current_node = children
+                    s2 = ''
+                    isvar = False
+                else:
+                    if(char!='&' and char!='|' and char!='~' and char!=''):
+                        isvar = True
+                    s2 += char
+            gs.iparallel(g)
+        entree = dict()
+        for id, node in gs.get_id_node_map():
+            label = node.get_label()
+            if(label!='&' and label!='|' and label!='~' and label!=''):
+                if label not in entree.keys():
+                    entree[label] = [id]
+                else:
+                    entree[label].append(id)
+        for ids in entree.values():
+            id = ids[0]
+            for i in ids[1:]:
+                gs.fusion(id,i)
+            gs.get_node_by_id(id).set_label('')
+        
+        return gs, var
+        
