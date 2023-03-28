@@ -22,17 +22,14 @@ class open_digraph_get_set:
         '''
         return the list of nodes in digraph
         '''
-        return self.nodes.values()
+        return list(self.nodes.values())
 
+    
     def get_node_ids(self):
         '''
         return the list of ids of nodes in digraph
         '''
-    def get_node_ids(self):
-        '''
-        return the list of ids of nodes in digraph
-        '''
-        return self.nodes.keys()
+        return list(self.nodes.keys())
 
     def get_node_by_id(self,id): 
         '''

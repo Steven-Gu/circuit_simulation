@@ -61,9 +61,13 @@ class open_digraph_add_remove:
         ps = self.get_node_by_ids(nnode.get_parent_ids())
         cs = self.get_node_by_ids(nnode.get_children_ids())
         for parent in ps:
-            parent.add_children_id(id)
+            for _ in range(p[parent.get_id()]):
+                parent.add_children_id(id)
+            if parent.id in self.inputs: self.inputs.remove(parent.id)
         for child in cs:
-            child.add_parent_id(id)
+            for _ in range(c[child.get_id()]):
+                child.add_parent_id(id)
+            if child.id in self.outputs: self.outputs.remove(child.id)
         self.nodes[id] = nnode
         return id
 
@@ -126,6 +130,7 @@ class open_digraph_add_remove:
         '''
         id: int; the node's id we are pointing at
         add an input node at the node with given id 
+        return the id of this input node
         '''
         if id not in self.get_node_ids():
             raise ValueError("id didn't exist")
@@ -135,13 +140,15 @@ class open_digraph_add_remove:
             n_id =self.new_id()
             noeud = node(n_id,'',dict(),{id:1})
             self.get_node_by_id(id).add_parent_id(n_id)
-            self.inputs.append(n_id)
+            self.add_input_id(n_id)
             self.nodes[n_id]=noeud
+            return n_id
     
     def add_output_node(self,id):
         '''
         id: int; the node's id we are departing
         add an output node at the node with given id 
+        return the id of this output node
         '''
         if id not in self.get_node_ids():
             raise ValueError("id didn't exist")
@@ -151,5 +158,6 @@ class open_digraph_add_remove:
             n_id =self.new_id()
             noeud = node(n_id,'',{id:1},dict())
             self.get_node_by_id(id).add_children_id(n_id)
-            self.outputs.append(n_id)
+            self.add_output_id(n_id)
             self.nodes[n_id]=noeud
+            return n_id

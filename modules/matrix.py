@@ -12,7 +12,7 @@ def random_symmetric_int_matrix(n, bound, null_diag=True):
     for i in range(n):
         A.append([0] * n)
 
-    start = int(not null_diag)
+    start = int(null_diag)
     for x in range(n):
         for y in range(x + start, n):
             A[x][y] = random.randint(0, bound)
@@ -25,7 +25,7 @@ def random_oriented_int_matrix(n, bound, null_diag=True):
     for i in range(n):
         A.append([0] * n)
 
-    start = int(not null_diag)
+    start = int(null_diag)
     for x in range(n):
         for y in range(x + start, n):
             k = random.randint(0, bound)
@@ -38,7 +38,7 @@ def random_oriented_int_matrix(n, bound, null_diag=True):
 
 def random_triangular_int_matrix(n, bound, null_diag=True):
     A = []
-    start = int(not null_diag)
+    start = int(null_diag)
     for i in range(n):
         Ai = []
         for j in range(n):

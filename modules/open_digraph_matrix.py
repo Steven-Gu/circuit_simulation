@@ -15,7 +15,7 @@ class open_digraph_matrix:
                     parents[j] = A[j][i]
             label = '' if labels == None else labels[i]
             nodes.append(node(i, label, parents, children))
-        return cls({}, {}, nodes)
+        return cls([], [], nodes)
 
     @classmethod
     def random(cls, n, bound, inputs=0, outputs=0, form="free"):
@@ -37,8 +37,11 @@ class open_digraph_matrix:
         else:
             raise ValueError("Invalid form specified")
         od = cls.graph_from_adjacency_matrix(A)
-        od.set_input_ids(inputs)
-        od.set_output_ids(outputs)
+        ids = od.get_node_ids()
+        for i in range(inputs):
+            od.add_input_node(ids[i])
+        for i in range(outputs):
+            od.add_output_node(ids[i])
         return od
 
     def convert_dict(self):

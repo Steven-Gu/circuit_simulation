@@ -26,13 +26,13 @@ class node:
         '''
         return a list of ids of parents of node 
         '''
-        return self.parents.keys()
+        return list(self.parents.keys())
 
     def get_children_ids(self):
         '''
         return a list of ids of children of node 
         '''
-        return self.children.keys()
+        return list(self.children.keys())
 
     def copy(self):
         '''

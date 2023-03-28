@@ -1,4 +1,5 @@
 import copy
+import random
 from modules.node import node
 from modules.open_digraph_matrix import open_digraph_matrix
 from modules.open_digraph_get_set import open_digraph_get_set
@@ -8,7 +9,7 @@ from modules.open_digraph_circuit import open_digraph_circuit
 from modules.open_digraph_path import open_digraph_path
 
 class open_digraph(open_digraph_get_set,open_digraph_add_remove,open_digraph_dot_file,open_digraph_matrix,open_digraph_circuit,open_digraph_path): # for open directed graph
-    def __init__(self, inputs, outputs, nodes):
+    def __init__(self, inputs:list, outputs:list, nodes):
         '''
         inputs: int list; the ids of the input nodes
         outputs: int list; the ids of the output nodes
@@ -224,4 +225,78 @@ class bool_circ(open_digraph):
             gs.get_node_by_id(id).set_label('')
         
         return gs, var
+    
+    @classmethod
+    def bool_circ_random(cls, n, inputs, outputs):
+        id_inputs = []
+        id_outputs = []
+        od = cls.random(n,1,0,0,'DAG')
+        nodes = od.get_nodes()
+        for node in nodes:
+            id = node.get_id()
+            if node.get_parent_ids() == []:
+                id_inputs.append(od.add_input_node(id))
+            if node.get_children_ids() == []:
+                id_outputs.append(od.add_output_node(id))
+            if node.indegree() == 1 and node.outdegree() == 1:
+                node.set_label('~')
+            elif node.indegree() > 1 and node.outdegree() == 1 :
+                if random.randint(0,1) == 0:
+                    node.set_label('&')
+                else:
+                    node.set_label('|')
+            elif node.indegree() > 1 and node.outdegree() > 1:
+                
+                children = node.get_children_ids()
+                od.add_node('',{id:1},node.children)
+                for child in children:
+                    od.remove_several_parallel_edges((id,child))
+                
+                if random.randint(0,1) == 0:
+                    node.set_label('&')
+                else:
+                    node.set_label('|')
+        '''
+        while inputs < len(id_inputs):
+            id1, id2 = random.sample(id_inputs, 2)
+            node1 = od.get_node_by_id(id1).get_children_ids()[0]
+            node2 = od.get_node_by_id(id2).get_children_ids()[0]
+            od.remove_nodes_by_id(id1,id2)
+            id_node = od.add_node('',{},{node1:1,node2:1})
+            n_input_id = od.add_input_id(id_node)
+            id_inputs.append(n_input_id)
+            id_inputs.remove(id1)
+            id_inputs.remove(id2)
+            
+
+        while inputs > len(id_inputs):
+            id = random.sample(od.get_node_ids(),1)[0]
+            while id in od.inputs or id in od.outputs:
+                id = random.sample(od.get_nodes(),1)[0]
+            n_id = od.add_input_id(id)
+            id_inputs.append(n_id)
+            
+
+        while outputs < len(id_outputs):
+            id1, id2 = random.sample(id_outputs, 2)
+            node1 = od.get_node_by_id(id1).get_parent_ids()[0]
+            node2 = od.get_node_by_id(id2).get_parent_ids()[0]
+            od.remove_nodes_by_id(id1,id2)
+            id_node = od.add_node('',{node1:1,node2:1},{})
+            n_output_id = od.add_output_id(id_node)
+            id_outputs.append(n_output_id)
+            id_outputs.remove(id1)
+            id_outputs.remove(id2)
+            
+
+        while outputs > len(id_outputs):
+            id = random.sample(od.get_node_ids(),1)[0]
+            while ((id in list(od.inputs)) or (id in list(od.outputs))):
+                id = random.sample(od.get_nodes(),1)[0]
+            n_id = od.add_output_id(id)
+            id_outputs.append(n_id)
+        '''
+        if not od.is_well_formed():
+            raise ValueError("Not a circuit!")
+        return od
         

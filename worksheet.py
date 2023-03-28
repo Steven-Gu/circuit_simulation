@@ -27,6 +27,7 @@ for method in dir(open_digraph):
 od.save_as_dot_file('dots/',False)
 #od2 = open_digraph.from_dot_file('dots/Digraph.gv')
 '''
+'''
 n0 = node(0,'a',{},{3:1})
 n1 = node(1,'b',{},{5:1,4:1,8:1})
 n2 = node(2,'c',{},{4:1})
@@ -39,7 +40,10 @@ n8 = node(8,'i',{1:1,6:1},{})
 n9 = node(9,'j',{6:1},{})
 od = open_digraph([],[],[n0,n1,n2,n3,n4,n5,n6,n7,n8,n9])
 od.display()
+'''
 #od.save_as_dot_file('dots/',True)
 #od2 = open_digraph.from_dot_file('dots/Digraph.gv')
 #print(od2==od)
-
+od = bool_circ.bool_circ_random(5,2,4)
+od.save_as_dot_file('dots/',True)
+print(od)
