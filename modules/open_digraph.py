@@ -230,7 +230,7 @@ class bool_circ(open_digraph):
         return gs, var
     
     @classmethod
-    def bool_circ_random(cls, n, inputs, outputs):
+    def bool_circ_random(cls, n, inputs_, outputs_):
         id_inputs = []
         id_outputs = []
         od = cls.random(n,1,0,0,'DAG')
@@ -259,47 +259,44 @@ class bool_circ(open_digraph):
                     node.set_label('&')
                 else:
                     node.set_label('|')
-        '''
-        while inputs < len(id_inputs):
+        
+        while inputs_ < len(id_inputs):
             id1, id2 = random.sample(id_inputs, 2)
             node1 = od.get_node_by_id(id1).get_children_ids()[0]
             node2 = od.get_node_by_id(id2).get_children_ids()[0]
             od.remove_nodes_by_id(id1,id2)
             id_node = od.add_node('',{},{node1:1,node2:1})
-            n_input_id = od.add_input_id(id_node)
+            n_input_id = od.add_input_node(id_node)
             id_inputs.append(n_input_id)
             id_inputs.remove(id1)
             id_inputs.remove(id2)
             
-
-        while inputs > len(id_inputs):
+        
+        while inputs_ > len(id_inputs):
             id = random.sample(od.get_node_ids(),1)[0]
-            while id in od.inputs or id in od.outputs:
-                id = random.sample(od.get_nodes(),1)[0]
-            n_id = od.add_input_id(id)
+            while ((id in od.inputs) or (id in od.outputs)):
+                id = random.sample(od.get_node_ids(),1)[0]
+            n_id = od.add_input_node(id)
             id_inputs.append(n_id)
             
-
-        while outputs < len(id_outputs):
+        
+        while outputs_ < len(id_outputs):
             id1, id2 = random.sample(id_outputs, 2)
             node1 = od.get_node_by_id(id1).get_parent_ids()[0]
             node2 = od.get_node_by_id(id2).get_parent_ids()[0]
             od.remove_nodes_by_id(id1,id2)
             id_node = od.add_node('',{node1:1,node2:1},{})
-            n_output_id = od.add_output_id(id_node)
+            n_output_id = od.add_output_node(id_node)
             id_outputs.append(n_output_id)
             id_outputs.remove(id1)
             id_outputs.remove(id2)
             
-
-        while outputs > len(id_outputs):
+        
+        while outputs_ > len(id_outputs):
             id = random.sample(od.get_node_ids(),1)[0]
             while ((id in list(od.inputs)) or (id in list(od.outputs))):
-                id = random.sample(od.get_nodes(),1)[0]
-            n_id = od.add_output_id(id)
+                id = random.sample(od.get_node_ids(),1)[0]
+            n_id = od.add_output_node(id)
             id_outputs.append(n_id)
-        '''
-        if not od.is_well_formed():
-            raise ValueError("Not a circuit!")
         return od
         

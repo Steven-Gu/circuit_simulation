@@ -44,6 +44,7 @@ od.display()
 #od.save_as_dot_file('dots/',True)
 #od2 = open_digraph.from_dot_file('dots/Digraph.gv')
 #print(od2==od)
+"""
 n0 = node(0,'a',{},{3:1})
 n1 = node(1,'b',{},{5:1,4:1,8:1})
 n2 = node(2,'c',{},{4:1})
@@ -57,5 +58,8 @@ n9 = node(9,'j',{6:1},{})
 od = bool_circ([],[],[n0,n1,n2,n3,n4,n5,n6,n7,n8,n9])
 od.save_as_dot_file('dots/',True)
 print(od.is_well_formed())
-
+"""
+#od = bool_circ.random(10,1,4,5,'DAG')
+od = bool_circ.bool_circ_random(5,5,1)
+od.save_as_dot_file('dots/',True)
 #print(od)
