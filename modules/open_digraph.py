@@ -154,13 +154,15 @@ class bool_circ(open_digraph):
             if g.get_nodes() == []:
                 return True
             else:
-                feuille = 0
+                feuille = None
                 for node in g.get_nodes():
-                    if node.children() == dict():
+                    if node.children == dict():
                         feuille = node
                         break
-                if feuille == 0 : return False
-                else: return g.bis(g.remove_nodes_by_id(feuille.get_id()))
+                if feuille == None : return False
+                else: 
+                    g.remove_nodes_by_id(feuille.get_id())
+                    return bis(g)
         return bis(g)
 
     def is_well_formed(self):
@@ -179,6 +181,7 @@ class bool_circ(open_digraph):
             if label == '' or label == '~':
                 if node.indegree() != 1:
                     return False
+            else: return False
         return True
     
     def parse_parentheses(self, *args):

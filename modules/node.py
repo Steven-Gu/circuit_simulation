@@ -161,6 +161,8 @@ class node:
         return str(self)
 
     def __eq__(self,n):
+        if self is None or n is None:
+            return False
         return (self.children == n.children) and (self.parents == n.parents) and (self.id == n.id) and (self.label == n.label)
 
     def __ne__(self,n):
