@@ -173,6 +173,8 @@ class bool_circ(open_digraph):
         if not self.is_acyclic():
             return False
         for i in self.nodes.keys():
+            if i in self.inputs or i in self.outputs:
+                continue
             node = self.get_node_by_id(i)
             label = node.get_label()
             if label == '&' or label == '|' or label == '~':
@@ -299,4 +301,25 @@ class bool_circ(open_digraph):
             n_id = od.add_output_node(id)
             id_outputs.append(n_id)
         return od
+        
+    @classmethod
+    def adder_0(cls):
+        n_0 = node(0,'',{9:1},{2:1,5:1})
+        n_1 = node(1,'',{10:1},{2:1,5:1})
+        n_2 = node(2,'^',{0:1,1:1},{3:1})
+        n_3 = node(3,'',{2:1},{6:1,7:1})
+        n_4 = node(4,'',{11:1},{6:1,7:1})
+        n_5 = node(5,'&',{0:1,1:1},{8:1})
+        n_6 = node(6,'&',{3:1,4:1},{8:1})
+        n_7 = node(7,'^',{3:1,4:1},{13:1})
+        n_8 = node(8,'|',{5:1,6:1},{12:1})
+        i_1 = node(9,'a0',{},{0:1})
+        i_2 = node(10,'b0',{},{1:1})
+        i_3 = node(11,'cin',{},{4:1})
+        o_1 = node(12,'cout',{8:1},{})
+        o_2 = node(13,'s0',{7:1},{})
+        od = open_digraph([9,10,11],[12,13],[n_0,n_1,n_2,n_3,n_4,n_5,n_6,n_7,n_8,i_1,i_2,i_3,o_1,o_2])
+        return od
+    
+    def Half_Adder(self, n):
         
