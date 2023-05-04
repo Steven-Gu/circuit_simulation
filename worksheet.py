@@ -61,6 +61,14 @@ print(od.is_well_formed())
 """
 #od = bool_circ.random(10,1,4,5,'DAG')
 #od = bool_circ.bool_circ_random(5,5,1)
-od = bool_circ.adder_0()
-od.save_as_dot_file('dots/',True)
-#print(od)
+#od = bool_circ.half_adder_N(0)
+#od1 = open_digraph.decodeur(4)
+#od = bool_circ.parallel(bool_circ.adder_0(False),bool_circ.adder_0(False))
+#od.save_as_dot_file('dots/',True)
+num1 = 7
+num2 = 7
+result = bool_circ.add_decimal_numbers(num1, num2)
+
+#result.save_as_dot_file('dots/',True)
+#print(result.tri_top())
+print(f"{num1} + {num2} = {result}")

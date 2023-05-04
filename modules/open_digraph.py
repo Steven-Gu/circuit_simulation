@@ -1,5 +1,6 @@
 import copy
 import random
+import math
 from modules.node import node
 from modules.open_digraph_matrix import open_digraph_matrix
 from modules.open_digraph_get_set import open_digraph_get_set
@@ -303,23 +304,155 @@ class bool_circ(open_digraph):
         return od
         
     @classmethod
-    def adder_0(cls):
-        n_0 = node(0,'',{9:1},{2:1,5:1})
-        n_1 = node(1,'',{10:1},{2:1,5:1})
-        n_2 = node(2,'^',{0:1,1:1},{3:1})
-        n_3 = node(3,'',{2:1},{6:1,7:1})
-        n_4 = node(4,'',{11:1},{6:1,7:1})
-        n_5 = node(5,'&',{0:1,1:1},{8:1})
-        n_6 = node(6,'&',{3:1,4:1},{8:1})
-        n_7 = node(7,'^',{3:1,4:1},{13:1})
-        n_8 = node(8,'|',{5:1,6:1},{12:1})
-        i_1 = node(9,'a0',{},{0:1})
-        i_2 = node(10,'b0',{},{1:1})
-        i_3 = node(11,'cin',{},{4:1})
-        o_1 = node(12,'cout',{8:1},{})
-        o_2 = node(13,'s0',{7:1},{})
-        od = open_digraph([9,10,11],[12,13],[n_0,n_1,n_2,n_3,n_4,n_5,n_6,n_7,n_8,i_1,i_2,i_3,o_1,o_2])
+    def adder_0(cls, cin):
+        n_0 = node(0, '', {9: 1}, {2: 1, 5: 1})
+        n_1 = node(1, '', {10: 1}, {2: 1, 5: 1})
+        n_2 = node(2, '^', {0: 1, 1: 1}, {3: 1})
+        n_3 = node(3, '', {2: 1}, {6: 1, 7: 1})
+        n_4 = node(4, '', {11: 1}, {6: 1, 7: 1})
+        n_5 = node(5, '&', {0: 1, 1: 1}, {8: 1})
+        n_6 = node(6, '&', {3: 1, 4: 1}, {8: 1})
+        n_7 = node(7, '^', {3: 1, 4: 1}, {13: 1})
+        n_8 = node(8, '|', {5: 1, 6: 1}, {12: 1})
+        i_1 = node(9, 'a0', {}, {0: 1})
+        i_2 = node(10, 'b0', {}, {1: 1})
+        i_3 = node(11, 'cin', {}, {4: 1})
+        o_1 = node(12, 'cout', {8: 1}, {})
+        o_2 = node(13, 's0', {7: 1}, {})
+
+        od = open_digraph([9, 10, 11], [12, 13], [n_0, n_1, n_2, n_3, n_4, n_5, n_6, n_7, n_8, i_1, i_2, i_3, o_1, o_2])
         return od
+
     
-    def Half_Adder(self, n):
+
+    @classmethod
+    def half_adder_N(cls, n):
+        if n == 0:
+            return cls.adder_0(cin=False)
+        else:
+            adder_lower = cls.adder_N(n - 1, carry_in=False)
+            adder_upper = cls.half_adder_N(n - 1)
+            combined_adder = cls.combine_adders(adder_lower, adder_upper)
+            return combined_adder
+
+    @classmethod
+    def adder_N(cls, n, carry_in):
+        if n == 0:
+            return cls.adder_0(cin=carry_in)
+        else:
+            adder_lower = cls.adder_N(n - 1, carry_in)
+            adder_upper = cls.half_adder_N(n - 1)
+            combined_adder = cls.combine_adders(adder_lower, adder_upper)
+            return combined_adder
+
+
+
+    @classmethod
+    def combine_adders(cls, adder_lower: open_digraph, adder_upper: open_digraph):
+        adder_upper.shift_indices(adder_lower.max_id()+1)
+
+        carry_out_lower = [n for n in adder_lower.get_node_by_ids(adder_lower.get_output_ids()) if 'cout' in n.label][0]
+        carry_in_upper = [n for n in adder_upper.get_node_by_ids(adder_upper.get_input_ids()) if 'cin' in n.label][0]
+    
+        parent_id = carry_out_lower.get_parent_ids()[0]
+        child_id = carry_in_upper.get_children_ids()[0]
+
+        # Remove the 'cout' node from the lower adder and the 'cin' node from the upper adder
+        adder_lower.remove_nodes_by_id(carry_out_lower.get_id())
+        adder_upper.remove_nodes_by_id(carry_in_upper.get_id())
+
+        nodes = adder_lower.get_nodes() + adder_upper.get_nodes()
+        input_nodes = adder_lower.get_input_ids() + [n for n in adder_upper.get_input_ids() if 'cin' not in adder_upper.get_node_by_id(n).label]
+        output_nodes = [n for n in adder_lower.get_output_ids() if 'cout' not in adder_lower.get_node_by_id(n).label] + adder_upper.get_output_ids()
+
+        combined_adder = open_digraph(input_nodes, output_nodes, nodes)
+
+        combined_adder.add_edge(parent_id, child_id)
+
+        input_labels = ['a', 'b']
+        input_label_index = 0
+        for node_id in combined_adder.get_input_ids():
+            node_obj = combined_adder.get_node_by_id(node_id)
+            if 'cin' not in node_obj.label:
+                bit_position = int(input_label_index / 2)
+                new_label = f'{input_labels[input_label_index % 2]}{bit_position}'
+                node_obj.label = new_label
+                input_label_index += 1
+
+        output_label_index = 0
+        for node_id in combined_adder.get_output_ids():
+            node_obj = combined_adder.get_node_by_id(node_id)
+            if 's' in node_obj.label:
+                new_label = f's{output_label_index}'
+                node_obj.label = new_label
+                output_label_index += 1
+
+        return combined_adder
+
+    @classmethod
+    def add_decimal_numbers(cls,num1, num2):
+        def dec_to_bin_list(dec_num, n_bits=None):
+            bin_str = bin(dec_num)[2:]
+            if n_bits is not None:
+                bin_str = bin_str.zfill(n_bits)
+            return [int(bit) for bit in bin_str]
         
+        def pad_with_zeros(bin_list: list, length: int) -> list:
+            padded_list = [0] * (length - len(bin_list)) + bin_list
+            return padded_list
+
+
+        def bin_list_to_dec(bin_list):
+            return int(''.join(map(str, bin_list)), 2)
+
+        bin_num1 = dec_to_bin_list(num1)
+        bin_num2 = dec_to_bin_list(num2)
+
+        max_number = max(num1,num2)
+        n_bits = max_number
+        if n_bits != 0:
+            n_bits = math.ceil(math.log2(max_number))
+        if n_bits != 0:
+            n_bits= math.ceil(math.log2(n_bits))
+        bits_need = 2**n_bits
+        bin_num1_padded = pad_with_zeros(bin_num1, bits_need)
+        bin_num2_padded = pad_with_zeros(bin_num2, bits_need)
+        adder_instance = bool_circ.adder_N(n_bits, carry_in=False)
+
+        bin_num1_reversed = list(reversed(bin_num1_padded))
+        bin_num2_reversed = list(reversed(bin_num2_padded))
+
+        input_values_dict = {f'a{i}': bin_num1_reversed[i] for i in range(bits_need)}
+        input_values_dict.update({f'b{i}': bin_num2_reversed[i] for i in range(bits_need)})
+    
+        for input_id in adder_instance.get_input_ids():
+            input_node = adder_instance.get_node_by_id(input_id)
+            label = input_node.get_label()
+            if label in input_values_dict:
+                input_node.set_label(str(input_values_dict[label]))
+
+        cin_node = [n for n in adder_instance.get_node_by_ids(adder_instance.get_input_ids()) if 'cin' in n.label][0]
+        cin_node.set_label('0')
+        outputs=adder_instance.get_output_ids().copy()
+        adder_instance.evaluate()
+        output_values_dict = dict()
+        for output_id in outputs:
+            label1 = adder_instance.get_node_by_id(output_id).get_label()
+            parent_id=adder_instance.get_node_by_id(output_id).get_parent_ids()[0]
+            output_values_dict[label1] = int(adder_instance.get_node_by_id(parent_id).get_label())
+        print(output_values_dict)
+        output_values = [output_values_dict['cout']]
+        for i in range(max(len(bin_num1), len(bin_num2)), -1, -1):
+            output_values.append(output_values_dict[f's{i}'])
+        print(output_values)
+        
+        sum_result = bin_list_to_dec(output_values)
+        return sum_result
+        
+
+
+
+
+
+
+            
