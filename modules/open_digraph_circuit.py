@@ -1,4 +1,5 @@
 from modules.node import node
+import math
 class open_digraph_circuit:
     def min_id(self):
         ids = self.get_node_ids()
@@ -216,7 +217,38 @@ class open_digraph_circuit:
                     elif(node.get_label()=='^'):
                         self.porte_ou_exclusif(id,*node.get_parent_ids())
                     
-                
+    @classmethod
+    def encodeur(cls,n):
+        od = cls.empty()
+        r=2       
+        while 2**r<n+r+1:
+            r+=1
+        nb_output=r+n
+        def is_power_of_two(n):
+            if n <= 0:
+                return False
+            return n & (n-1) == 0
+        for i in range(1,n+1):
+            od.nodes[i]= node(i,str(i),{},{})
+            od.add_input_id(i)
+        cpt = 1
+        for i in range(1,nb_output+1):
+            if is_power_of_two(i):
+                od.nodes[i+n]= node(i+n,'^',{},{})
+            else:
+                od.nodes[i+n]= node(i+n,'',{},{})
+                od.add_edge(cpt,i+n)
+                cpt+=1
+            od.nodes[n+nb_output+i]= node(n+nb_output+i,str(i),{},{})
+            od.add_output_id(n+nb_output+i)
+            od.add_edge(i+n,n+nb_output+i)
+        for i in range(1,nb_output+1):
+            if is_power_of_two(i)==False:
+                l = list(bin(i)[2:])
+                for j in range(len(l)):
+                    if int(l[-1-j])==1:
+                        od.add_edge(i+n,n+2**j)
+        return od 
 
     @classmethod
     def decodeur(cls,n):
@@ -273,3 +305,56 @@ class open_digraph_circuit:
                 od.add_edge(nb_node-1,nb_node)
                 indice_output+=1
         return od
+    
+    @classmethod
+    def encoder(cls,bin_list):
+        length = len(bin_list)
+        encodeur = cls.encodeur(length)
+        for i, bin in enumerate(bin_list):
+            encodeur.get_node_by_id(i+1).set_label(str(bin))
+        output_ids = sorted(encodeur.get_output_ids().copy())
+        encodeur.evaluate()
+        l = []
+        for id_output in output_ids:
+            id_parent = encodeur.get_node_by_id(id_output).get_parent_ids()[0]
+            l.append(int(encodeur.get_node_by_id(id_parent).get_label()))
+        return l
+
+
+    @classmethod
+    def decoder(cls,bin_list):
+        length = len(bin_list)
+        power_2 = math.ceil(math.log2(length))
+        n = length - power_2
+        decodeur = cls.decodeur(n)
+        for i, bin in enumerate(bin_list):
+            decodeur.get_node_by_id(i+1).set_label(str(bin))
+        output_ids = sorted(decodeur.get_output_ids().copy())
+        decodeur.evaluate()
+        l = []
+        for id_output in output_ids:
+            id_parent = decodeur.get_node_by_id(id_output).get_parent_ids()[0]
+            l.append(int(decodeur.get_node_by_id(id_parent).get_label()))
+        return l
+    
+    @classmethod
+    def one_bit_check(cls,l):
+        l1 = cls.encoder(l)
+        for i in range(len(l1)):
+            l2 = l1.copy()
+            l2[i] = 1 - l2[i]
+            result = cls.decoder(l2)
+            if result != l : return False
+        return True
+    
+    @classmethod
+    def two_bits_check(cls,l):
+        l1 = cls.encoder(l)
+        for i in range(len(l1)-1):
+            for j in range(i+1,len(l1)):
+                l2 = l1.copy()
+                l2[i] = 1 - l2[i]
+                l2[j] = 1 - l2[j]
+                result = cls.decoder(l2)
+                if result != l : return False
+        return True

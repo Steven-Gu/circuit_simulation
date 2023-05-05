@@ -62,9 +62,16 @@ print(od.is_well_formed())
 #od = bool_circ.random(10,1,4,5,'DAG')
 #od = bool_circ.bool_circ_random(5,5,1)
 #od = bool_circ.half_adder_N(0)
-od1 = open_digraph.decodeur(2)
+l = [1,1,1,0,0,1,0]
+print(l)
+l1 = bool_circ.encoder(l)
+print(l1)
+l2 = bool_circ.decoder(l1)
+print(l2)
+print(bool_circ.one_bit_check(l))
+print(bool_circ.two_bits_check(l))
 #od = bool_circ.parallel(bool_circ.adder_0(False),bool_circ.adder_0(False))
-od1.save_as_dot_file('dots/',False)
+#od1.save_as_dot_file('dots/',False)
 num1 = 999999
 num2 = 999999
 result = bool_circ.add_decimal_numbers(num1, num2)
