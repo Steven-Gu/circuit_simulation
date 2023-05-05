@@ -411,7 +411,7 @@ class bool_circ(open_digraph):
         max_number = max(num1,num2)
         n_bits = max_number
         if n_bits != 0:
-            n_bits = math.ceil(math.log2(max_number))
+            n_bits = math.ceil(math.log2(max_number+1))
         if n_bits != 0:
             n_bits= math.ceil(math.log2(n_bits))
         bits_need = 2**n_bits
@@ -435,19 +435,25 @@ class bool_circ(open_digraph):
         cin_node.set_label('0')
         outputs=adder_instance.get_output_ids().copy()
         adder_instance.evaluate()
+        
         output_values_dict = dict()
         for output_id in outputs:
             label1 = adder_instance.get_node_by_id(output_id).get_label()
             parent_id=adder_instance.get_node_by_id(output_id).get_parent_ids()[0]
             output_values_dict[label1] = int(adder_instance.get_node_by_id(parent_id).get_label())
-        print(output_values_dict)
+       # print(output_values_dict)
         output_values = [output_values_dict['cout']]
-        for i in range(max(len(bin_num1), len(bin_num2)), -1, -1):
+        len_bin = max(len(bin_num1), len(bin_num2))
+        if(f's{len_bin}' in output_values_dict and output_values_dict[f's{len_bin}']== 1):
+            output_values.append(output_values_dict[f's{len_bin}'])
+        for i in range(len_bin-1, -1, -1):
             output_values.append(output_values_dict[f's{i}'])
-        print(output_values)
+        #print(output_values)
         
         sum_result = bin_list_to_dec(output_values)
         return sum_result
+        
+        #return adder_instance
         
 
 

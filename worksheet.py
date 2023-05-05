@@ -65,8 +65,8 @@ print(od.is_well_formed())
 #od1 = open_digraph.decodeur(4)
 #od = bool_circ.parallel(bool_circ.adder_0(False),bool_circ.adder_0(False))
 #od.save_as_dot_file('dots/',True)
-num1 = 7
-num2 = 7
+num1 = 1024
+num2 = 1025
 result = bool_circ.add_decimal_numbers(num1, num2)
 
 #result.save_as_dot_file('dots/',True)
