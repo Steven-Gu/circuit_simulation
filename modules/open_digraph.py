@@ -187,39 +187,45 @@ class bool_circ(open_digraph):
             else: return False
         return True
     
-    def parse_parentheses(self, *args):
-        gs = self.empty()
-        var = set()
+    @classmethod
+    def parse_parentheses(cls, *args):
+        gs = cls.empty()
         for s in args:
-            g = self.empty()
+            g = cls.empty()
             current_node = g.add_node()
             s2 = ''
             isvar = False
             for char in s:
-                if char == '(' :
-                    if(isvar): var.add(s2)
-                    g.get_node_by_id(current_node).set_label(s2)
+                if char == '(':
+                    if isvar:
+                        g.get_node_by_id(current_node).set_label(s2)
                     parent = g.add_node()
-                    g.add_edge(parent,current_node)
+                    g.add_edge(parent, current_node)
                     current_node = parent
                     s2 = ''
                     isvar = False
                 elif char == ')':
-                    if(isvar): var.add(s2)
-                    g.get_node_by_id(current_node).set_label(s2)
+                    if isvar:
+                        g.get_node_by_id(current_node).set_label(s2)
                     children = g.get_node_by_id(current_node).get_children_ids()[0]
                     current_node = children
                     s2 = ''
                     isvar = False
                 else:
-                    if(char!='&' and char!='|' and char!='~' and char!=''):
-                        isvar = True
-                    s2 += char
+                    if char in {'&', '|', '~'}:
+                        g.get_node_by_id(current_node).set_label(char)
+                    else:
+                        if char != '':
+                            isvar = True
+                        s2 += char
+            if isvar:
+                g.get_node_by_id(current_node).set_label(s2)
             gs.iparallel(g)
         entree = dict()
-        for id, node in gs.get_id_node_map():
+        input_order = []
+        for id, node in gs.get_id_node_map().items():
             label = node.get_label()
-            if(label!='&' and label!='|' and label!='~' and label!=''):
+            if label not in {'&', '|', '~', ''}:
                 if label not in entree.keys():
                     entree[label] = [id]
                 else:
@@ -227,10 +233,17 @@ class bool_circ(open_digraph):
         for ids in entree.values():
             id = ids[0]
             for i in ids[1:]:
-                gs.fusion(id,i)
-            gs.get_node_by_id(id).set_label('')
-        
-        return gs, var
+                gs.fusion(id, i)
+            gs.inputs.append(id)
+            
+        for input_id in sorted(gs.get_input_ids()):
+            input_node = gs.get_node_by_id(input_id)
+            input_order.append(input_node.get_label())
+            input_node.set_label('')
+
+        return gs, input_order
+
+
     
     @classmethod
     def bool_circ_random(cls, n, inputs_, outputs_):

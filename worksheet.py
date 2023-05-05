@@ -62,13 +62,18 @@ print(od.is_well_formed())
 #od = bool_circ.random(10,1,4,5,'DAG')
 #od = bool_circ.bool_circ_random(5,5,1)
 #od = bool_circ.half_adder_N(0)
-#od1 = open_digraph.decodeur(4)
+od1 = open_digraph.decodeur(2)
 #od = bool_circ.parallel(bool_circ.adder_0(False),bool_circ.adder_0(False))
-#od.save_as_dot_file('dots/',True)
-num1 = 1024
-num2 = 1025
+od1.save_as_dot_file('dots/',False)
+num1 = 999999
+num2 = 999999
 result = bool_circ.add_decimal_numbers(num1, num2)
 
 #result.save_as_dot_file('dots/',True)
 #print(result.tri_top())
 print(f"{num1} + {num2} = {result}")
+s1 = "((x0)&((x1)&(x2)))|((x1)&(~(x2)))"
+s2 = "((x0)&(~(x1)))|(x2)"
+od2,input_order = bool_circ.parse_parentheses(s1,s2)
+#print(input_order)
+#od2.save_as_dot_file('dots/',True)
