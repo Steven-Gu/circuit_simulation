@@ -265,11 +265,12 @@ class bool_circ(open_digraph):
                 else:
                     node.set_label('|')
             elif node.indegree() > 1 and node.outdegree() > 1:
-                
                 children = node.get_children_ids()
-                od.add_node('',{id:1},node.children)
+                new_node_id = od.add_node('', {id: 1}, {})
                 for child in children:
-                    od.remove_several_parallel_edges((id,child))
+                    if child != new_node_id: 
+                        od.add_edge(new_node_id, child)
+                        od.remove_several_parallel_edges((id, child))
                 
                 if random.randint(0,1) == 0:
                     node.set_label('&')
@@ -300,20 +301,35 @@ class bool_circ(open_digraph):
             id1, id2 = random.sample(id_outputs, 2)
             node1 = od.get_node_by_id(id1).get_parent_ids()[0]
             node2 = od.get_node_by_id(id2).get_parent_ids()[0]
-            od.remove_nodes_by_id(id1,id2)
-            id_node = od.add_node('',{node1:1,node2:1},{})
+            od.remove_nodes_by_id(id1, id2)
+            id_node = od.add_node('', {node1: 1, node2: 1}, {})
             n_output_id = od.add_output_node(id_node)
+
+            # Add the parents of the removed output nodes to the new output node
+            for parent_id in [node1, node2]:
+                if parent_id not in od.get_node_by_id(n_output_id).get_parent_ids():
+                    od.add_edge(parent_id, n_output_id)
+
             id_outputs.append(n_output_id)
             id_outputs.remove(id1)
             id_outputs.remove(id2)
+
             
         
         while outputs_ > len(id_outputs):
-            id = random.sample(od.get_node_ids(),1)[0]
+            id = random.sample(od.get_node_ids(), 1)[0]
             while ((id in list(od.inputs)) or (id in list(od.outputs))):
-                id = random.sample(od.get_node_ids(),1)[0]
+                id = random.sample(od.get_node_ids(), 1)[0]
+                
+            if len(od.get_node_by_id(id).get_parent_ids()) == 0:
+                random_parent = random.choice(od.get_node_ids())
+                while random_parent == id:
+                    random_parent = random.choice(od.get_node_ids())
+                od.add_edge(random_parent, id)
+
             n_id = od.add_output_node(id)
             id_outputs.append(n_id)
+
         return od
         
     @classmethod
@@ -465,8 +481,6 @@ class bool_circ(open_digraph):
         
         sum_result = bin_list_to_dec(output_values)
         return sum_result
-        
-        #return adder_instance
         
 
 

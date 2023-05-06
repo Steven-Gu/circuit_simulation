@@ -58,10 +58,11 @@ n9 = node(9,'j',{6:1},{})
 od = bool_circ([],[],[n0,n1,n2,n3,n4,n5,n6,n7,n8,n9])
 od.save_as_dot_file('dots/',True)
 print(od.is_well_formed())
-"""
+
 #od = bool_circ.random(10,1,4,5,'DAG')
 #od = bool_circ.bool_circ_random(5,5,1)
-#od = bool_circ.half_adder_N(0)
+od = bool_circ.half_adder_N(2)
+"""
 l = [1,1,1,0,0,1,0]
 print(l)
 l1 = bool_circ.encoder(l)
@@ -70,17 +71,40 @@ l2 = bool_circ.decoder(l1)
 print(l2)
 print(bool_circ.one_bit_check(l))
 print(bool_circ.two_bits_check(l))
-#od = bool_circ.parallel(bool_circ.adder_0(False),bool_circ.adder_0(False))
-#od1.save_as_dot_file('dots/',False)
-num1 = 999999
-num2 = 999999
+num1 = 3
+num2 = 5
 result = bool_circ.add_decimal_numbers(num1, num2)
-
-#result.save_as_dot_file('dots/',True)
-#print(result.tri_top())
 print(f"{num1} + {num2} = {result}")
 s1 = "((x0)&((x1)&(x2)))|((x1)&(~(x2)))"
 s2 = "((x0)&(~(x1)))|(x2)"
 od2,input_order = bool_circ.parse_parentheses(s1,s2)
-#print(input_order)
-#od2.save_as_dot_file('dots/',True)
+print(input_order)
+od2.save_as_dot_file('dots/',True)
+
+for i in range(10):
+    adder=bool_circ.half_adder_N(i)
+    nb_porte=len(adder.nodes)-len(adder.inputs)-len(adder.outputs)
+    print(f"n: {i}, Profondeur: {adder.prof()}, nombre de portes: {nb_porte}")
+
+for i in range(10):
+    adder=bool_circ.half_adder_N(3)
+    l=[]
+    for src in adder.get_input_ids():
+        for tgt in adder.get_output_ids():
+            a,b=adder.shortest_path(src,tgt)
+            l.append(a)
+    print(f"n: {i}, length:{sorted(l)[0]}")
+
+cpt=0
+for i in range(5):
+    od = bool_circ.bool_circ_random(50,4,1)
+    for id in od.get_input_ids():
+        if random.random()<0.5:
+            od.get_node_by_id(id).set_label('0')
+        else:
+            od.get_node_by_id(id).set_label('1')
+    cpt1=od.evaluate_cpt()
+    cpt2=od.new_evaluate_cpt()
+    cpt+=1-cpt1/cpt2
+    print(f"Nb d'opérations après optimisation:{cpt1}, Nb d'opérations avant optimisation:{cpt2},Taux d'optimisés{1-cpt1/cpt2}")
+print(f"Taux d'optimisation moyen:{cpt/5}")

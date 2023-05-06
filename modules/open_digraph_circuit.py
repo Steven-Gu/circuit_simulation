@@ -358,3 +358,137 @@ class open_digraph_circuit:
                 result = cls.decoder(l2)
                 if result != l : return False
         return True
+    
+    def porte_ou_exclusif_cpt(self,id1,*args):
+        nb_porte_non_added = 0
+        for arg in args:
+            node_n = self.get_node_by_id(arg)
+            label=node_n.get_label()
+            self.remove_nodes_by_id(arg)
+            if(label == '1'):
+                nb_porte_non_added+=1
+        self.porte_element_neutre(id1)
+        if nb_porte_non_added % 2 == 1:
+            self.get_node_by_id(id1).set_label('1')
+        return nb_porte_non_added
+    
+    def new_porte_ou_exclusif_cpt(self,id1,*args):
+        nb_porte_non_added = 0
+        for arg in args:
+            node_n = self.get_node_by_id(arg)
+            label=node_n.get_label()
+            self.remove_nodes_by_id(arg)
+            if(label == '1'):
+                nb_porte_non_added+=1
+        self.porte_element_neutre(id1)
+        if nb_porte_non_added % 2 == 1:
+            self.get_node_by_id(id1).set_label('1')
+        return nb_porte_non_added%2
+    
+    
+    def evaluate_cpt(self):
+        cpt=0
+        tri_top = self.tri_top()
+        for level in tri_top:
+            for id in level:
+                if(id in self.get_node_ids()):
+                    node = self.get_node_by_id(id)
+                    if(node.get_label()==''):
+                        self.porte_copies(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='~'):
+                        self.porte_non(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='&'):
+                        self.porte_et(id,*node.get_parent_ids())
+                    elif(node.get_label()=='|'):
+                        self.porte_ou(id,*node.get_parent_ids())
+                    elif(node.get_label()=='^'):
+                        cpt+=self.porte_ou_exclusif_cpt(id,*node.get_parent_ids())
+                    cpt+=1
+        return cpt
+    
+    def new_evaluate_cpt(self):
+        cpt=0
+        tri_top = self.tri_top()
+        for level in tri_top:
+            for id in level:
+                if(id in self.get_node_ids()):
+                    node = self.get_node_by_id(id)
+                    if(node.get_label()==''):
+                        self.porte_copies(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='~'):
+                        self.porte_non(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='&'):
+                        self.porte_et(id,*node.get_parent_ids())
+                    elif(node.get_label()=='|'):
+                        self.porte_ou(id,*node.get_parent_ids())
+                    elif(node.get_label()=='^'):
+                        cpt+=self.new_porte_ou_exclusif_cpt(id,*node.get_parent_ids())
+                    cpt+=1
+        return cpt 
+    
+    def porte_ou_exclusif_cpt(self,id1,*args):
+        nb_porte_non_added = 0
+        for arg in args:
+            node_n = self.get_node_by_id(arg)
+            label=node_n.get_label()
+            self.remove_nodes_by_id(arg)
+            if(label == '1'):
+                nb_porte_non_added+=1
+        self.porte_element_neutre(id1)
+        if nb_porte_non_added % 2 == 1:
+            self.get_node_by_id(id1).set_label('1')
+        return nb_porte_non_added
+    
+    def new_porte_ou_exclusif_cpt(self,id1,*args):
+        nb_porte_non_added = 0
+        for arg in args:
+            node_n = self.get_node_by_id(arg)
+            label=node_n.get_label()
+            self.remove_nodes_by_id(arg)
+            if(label == '1'):
+                nb_porte_non_added+=1
+        self.porte_element_neutre(id1)
+        if nb_porte_non_added % 2 == 1:
+            self.get_node_by_id(id1).set_label('1')
+        return nb_porte_non_added%2
+    
+    
+    def evaluate_cpt(self):
+        cpt=0
+        tri_top = self.tri_top()
+        for level in tri_top:
+            for id in level:
+                if(id in self.get_node_ids()):
+                    node = self.get_node_by_id(id)
+                    if(node.get_label()==''):
+                        self.porte_copies(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='~'):
+                        self.porte_non(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='&'):
+                        self.porte_et(id,*node.get_parent_ids())
+                    elif(node.get_label()=='|'):
+                        self.porte_ou(id,*node.get_parent_ids())
+                    elif(node.get_label()=='^'):
+                        cpt+=self.porte_ou_exclusif_cpt(id,*node.get_parent_ids())
+                    cpt+=1
+        return cpt
+    
+    def new_evaluate_cpt(self):
+        cpt=0
+        tri_top = self.tri_top()
+        for level in tri_top:
+            for id in level:
+                if(id in self.get_node_ids()):
+                    node = self.get_node_by_id(id)
+                    if(node.get_label()==''):
+                        self.porte_copies(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='~'):
+                        self.porte_non(id,node.get_parent_ids()[0])
+                    elif(node.get_label()=='&'):
+                        self.porte_et(id,*node.get_parent_ids())
+                    elif(node.get_label()=='|'):
+                        self.porte_ou(id,*node.get_parent_ids())
+                    elif(node.get_label()=='^'):
+                        cpt+=self.new_porte_ou_exclusif_cpt(id,*node.get_parent_ids())
+                    cpt+=1
+        return cpt
